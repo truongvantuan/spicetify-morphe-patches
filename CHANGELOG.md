@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* support renamed sharing response fields ([bf09a3d](https://github.com/truongvantuan/spicetify-morphe-patches/commit/bf09a3d30e2e0cbc411f9644f668328c11542d85))
+
 ## [1.5.0](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-22)
 
 ### ✨ New Features
