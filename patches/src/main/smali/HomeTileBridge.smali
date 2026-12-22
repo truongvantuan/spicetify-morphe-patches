@@ -1,13 +1,13 @@
 .class public final Lapp/spicetify/extension/spotify/home/nativebridge/HomeTileBridge;
 .super Ljava/lang/Object;
 
-# The Home pins hook hands over each shortcut type section's id and Spotify's capped rows (Lp/vpb1;)
-# at Lp/ypb1;-><init> index 1, before the model stores them. HomePins.plan decides the rows; this
+# The Home pins hook hands over each shortcut type section's id and Spotify's capped rows (Lp/x0e1;)
+# at Lp/a1e1;-><init> index 1, before the model stores them. HomePins.plan decides the rows; this
 # only builds Spotify's tile for a pin Spotify didn't send.
 
 # p0 is the section id and p1 the rows. The answer is HomePins.plan's list, where each String[]
-# {uri, title, image} becomes new Lp/vpb1;(new Lp/fpb1;(uri, 0, title, image, false, uri)). fpb1 is
-# (a link, f hide source, b title, c image, e badge, d entity), as Lp/f3u1;->t builds it. f 0 leaves
+# {uri, title, image} becomes new Lp/x0e1;(new Lp/e0e1;(uri, 0, title, image, false, uri)). fpb1 is
+# (a link, f hide source, b title, c image, e badge, d entity), as Lp/shw1;->t builds it. f 0 leaves
 # out "Remove from this section", and e false the badge. Null, or anything failing, keeps p1.
 .method public static apply(Ljava/lang/String;Ljava/util/ArrayList;)Ljava/util/ArrayList;
     .locals 9
@@ -40,10 +40,10 @@
     const/4 v2, 0x0
     const/4 v5, 0x0
     move-object v6, v1
-    new-instance v0, Lp/fpb1;
-    invoke-direct/range {v0 .. v6}, Lp/fpb1;-><init>(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
-    new-instance v1, Lp/vpb1;
-    invoke-direct {v1, v0}, Lp/vpb1;-><init>(Lp/fpb1;)V
+    new-instance v0, Lp/e0e1;
+    invoke-direct/range {v0 .. v6}, Lp/e0e1;-><init>(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+    new-instance v1, Lp/x0e1;
+    invoke-direct {v1, v0}, Lp/x0e1;-><init>(Lp/e0e1;)V
     move-object v0, v1
 
     :add_row

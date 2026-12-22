@@ -55,7 +55,7 @@ class VerifySettingsDexTest {
         for (var m : cls.getMethods()) {
             if (m.getName().equals(methodName)
                     && (!methodName.equals("<init>")
-                            || m.getParameterTypes().equals(List.of("I", "Lp/m0l1;", "B")))) {
+                            || m.getParameterTypes().equals(List.of("I", "Lp/spn1;", "B")))) {
                 var code = VerifySettingsDex.code(m);
                 mutation.accept(code);
                 var impl = m.getImplementation();
@@ -196,7 +196,7 @@ class VerifySettingsDexTest {
         reject("missing settings screen open",
                 () -> screen(m -> m.getName().equals("open") ? null : m,
                         "Landroid/view/ContextThemeWrapper;"));
-        String app = "Lp/cve1;";
+        String app = "Lp/k8h1;";
         // Server files put their track-process gate before the startup hook, so find the hook.
         reject("missing startup", () -> mutate(app, "onCreate", c -> c.remove(startup(c))));
         reject("duplicate startup", () -> mutate(app, "onCreate", c -> c.add(startup(c), c.get(startup(c)))));
@@ -223,12 +223,12 @@ class VerifySettingsDexTest {
                                                                 ((ReferenceInstruction)
                                                                                 c.get(startup(c)))
                                                                         .getReference()))));
-        reject("missing append", () -> mutate("Lp/ec2;", "create", c -> c.remove(append(c))));
+        reject("missing append", () -> mutate("Lp/pb2;", "create", c -> c.remove(append(c))));
         reject(
                 "duplicate append",
                 () ->
                         mutate(
-                                "Lp/ec2;",
+                                "Lp/pb2;",
                                 "create",
                                 c -> {
                                     int n = append(c);
@@ -238,7 +238,7 @@ class VerifySettingsDexTest {
                 "wrong append receiver",
                 () ->
                         mutate(
-                                "Lp/ec2;",
+                                "Lp/pb2;",
                                 "create",
                                 c -> {
                                     int n = append(c);
@@ -256,14 +256,14 @@ class VerifySettingsDexTest {
                 "misplaced append",
                 () ->
                         mutate(
-                                "Lp/ec2;",
+                                "Lp/pb2;",
                                 "create",
                                 c -> {
                                     int n = append(c);
                                     c.add(n + 1, new ImmutableInstruction10x(Opcode.NOP));
                                 }));
-        reject("missing settings root save", () -> mutate("Lp/ec2;", "create", c -> c.remove(save(c))));
-        reject("settings root saved from the wrong register", () -> mutate("Lp/ec2;", "create",
+        reject("missing settings root save", () -> mutate("Lp/pb2;", "create", c -> c.remove(save(c))));
+        reject("settings root saved from the wrong register", () -> mutate("Lp/pb2;", "create",
                 c -> c.set(save(c), new ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 44, 1))));
         reject(
                 "capability mismatch",
@@ -276,7 +276,7 @@ class VerifySettingsDexTest {
                 "wrong reserved analytics value",
                 () ->
                         mutate(
-                                "Lp/p6o0;",
+                                "Lp/z0q0;",
                                 "<init>",
                                 c ->
                                         c.set(
@@ -287,7 +287,7 @@ class VerifySettingsDexTest {
                 "inverted analytics branch",
                 () ->
                         mutate(
-                                "Lp/p6o0;",
+                                "Lp/z0q0;",
                                 "<init>",
                                 c -> {
                                     int n = label(c) - 1;
@@ -304,7 +304,7 @@ class VerifySettingsDexTest {
                 "wrong analytics sink",
                 () ->
                         mutate(
-                                "Lp/p6o0;",
+                                "Lp/z0q0;",
                                 "<init>",
                                 c -> {
                                     int n = label(c) + 1;
@@ -316,15 +316,15 @@ class VerifySettingsDexTest {
         reject("altered menu bridge", () -> mutate(VerifySettingsDex.MENU_BRIDGE + "MenuBridge;", "track",
                 c -> c.addFirst(new ImmutableInstruction10x(Opcode.NOP))));
         // Byte equality can't catch a reference the bundle shares; the link check must.
-        reject("missing menu item type", () -> VerifySettingsDex.classes.remove("Lp/ygn;"));
+        reject("missing menu item type", () -> VerifySettingsDex.classes.remove("Lp/v5o;"));
         reject("missing menu callbacks",
                 () -> VerifySettingsDex.classes.remove(VerifySettingsDex.EXTENSIONS + "ExtensionMenus;"));
-        reject("missing list menu interface", () -> VerifySettingsDex.classes.remove("Lp/hhn;"));
-        reject("missing home chip type", () -> VerifySettingsDex.classes.remove("Lp/fg30;"));
+        reject("missing list menu interface", () -> VerifySettingsDex.classes.remove("Lp/e6o;"));
+        reject("missing home chip type", () -> VerifySettingsDex.classes.remove("Lp/qj40;"));
         reject("missing home chip callbacks",
                 () -> VerifySettingsDex.classes.remove(VerifySettingsDex.EXTENSIONS + "HomeChips;"));
         reject("missing Home pins plan", () -> VerifySettingsDex.classes.remove(VerifySettingsDex.HOME + "HomePins;"));
-        reject("missing native renderer", () -> VerifySettingsDex.classes.remove("Lp/ajp;"));
+        reject("missing native renderer", () -> VerifySettingsDex.classes.remove("Lp/fhj0;"));
         reject(
                 "missing navigator method",
                 () -> {

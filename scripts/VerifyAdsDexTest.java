@@ -98,14 +98,14 @@ class VerifyAdsDexTest {
 
     List<ImmutableClassDef> fixture(Change change) {
         var classes = new ArrayList<ImmutableClassDef>();
-        for (var owner : List.of("Lp/yl80;", "Lp/xir;", VerifyAdsDex.BROWSE_CALLER)) {
-            if (change == Change.MISSING && owner.equals("Lp/yl80;")) continue;
+        for (var owner : List.of("Lp/wt90;", "Lp/w2s;", VerifyAdsDex.BROWSE_CALLER)) {
+            if (change == Change.MISSING && owner.equals("Lp/wt90;")) continue;
             boolean browse = owner.equals(VerifyAdsDex.BROWSE_CALLER);
             String structure = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;"
                     : "Lcom/spotify/casita/v1/resolved/HomeStructure;";
             var code = new ArrayList<Instruction>(List.of(
                 new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 4, 0, 0, 0, 0,
-                    new ImmutableMethodReference(structure, change == Change.GETTER ? "x" : browse ? "o" : "p", List.of(), "Lp/r0b0;")),
+                    new ImmutableMethodReference(structure, change == Change.GETTER ? "x" : browse ? "o" : "p", List.of(), "Lp/ebc0;")),
                 new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 4),
                 new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE, change == Change.ARGUMENT ? 5 : 4, 1,
                     new ImmutableMethodReference(VerifyAdsDex.HELPER, change == Change.FILTER ? "filter" : browse ? "browse" : "home",
@@ -116,10 +116,10 @@ class VerifyAdsDexTest {
                     new ImmutableMethodReference("Ljava/lang/Iterable;", "iterator", List.of(), "Ljava/util/Iterator;")));
             code.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 4));
             code.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 4));
-            String actualOwner = change == Change.CALLER && owner.equals("Lp/yl80;") ? "Ltest/Other;" : owner;
+            String actualOwner = change == Change.CALLER && owner.equals("Lp/wt90;") ? "Ltest/Other;" : owner;
             var definition = definition(actualOwner, VerifyAdsDex.CALLERS.get(owner), "Ljava/lang/Object;", code);
             classes.add(definition);
-            if (change == Change.DUPLICATE && owner.equals("Lp/yl80;")) classes.add(definition);
+            if (change == Change.DUPLICATE && owner.equals("Lp/wt90;")) classes.add(definition);
         }
         classes.add(definition(VerifyAdsDex.INSTALLED, "hideBrandAds", "Z", List.of(
                 new ImmutableInstruction11n(Opcode.CONST_4, 0, change == Change.CAPABILITY ? 0 : 1),

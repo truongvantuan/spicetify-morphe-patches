@@ -1,7 +1,7 @@
 package p;
 
 /**
- * Stands in for {@code Lp/fpb1;}, a Home shortcut tile, in its constructor's order: {@code a} the link a tap
+ * Stands in for {@code Lp/e0e1;}, a Home shortcut tile, in its constructor's order: {@code a} the link a tap
  * opens, {@code f} the hide source, {@code b} the title, {@code c} the image, {@code e} the badge and
  * {@code d} the entity uri.
  */

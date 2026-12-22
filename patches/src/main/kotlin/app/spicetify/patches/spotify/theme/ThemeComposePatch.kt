@@ -23,17 +23,17 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.util.logging.Logger
 
 internal const val COMPOSE_THEME_CLASS = "Lapp/spicetify/extension/spotify/theme/ComposeTheme;"
-private const val BRUSH = "Landroidx/compose/ui/graphics/Brush;"
+private const val BRUSH = "Lp/g7d;"
 private val PUBLIC_STATIC_FINAL = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL)
 
 /** Compose's Color(Long), which turns an ARGB constant into a Compose color. */
-private const val COLOR = "Lp/ddp;->h(J)J"
+private const val COLOR = "Lp/j1v0;->e(J)J"
 
 /** Spotify's #282828 surface, as a constant. */
 private const val SURFACE = 0xFF282828L
 
-/** The static fields that keep a #282828 surface for two Compose screens, set when their class loads. */
-private val SURFACE_FIELDS = listOf("Lp/q5d1;->a:J", "Lp/ro21;->b:J")
+/** The #282828 surface field in Spotify's generated color holder. */
+private val SURFACE_FIELDS = listOf("Lp/oxz;->c:J")
 
 /** The static initializer of Encore's theme enum, found by two of its constants (R8 can unbox the enum, as it did in 9.1.80). */
 internal object EncoreThemeEnumFingerprint : Fingerprint(
@@ -157,7 +157,10 @@ internal val themeComposePatch = bytecodePatch {
 
         // Each initializer stores Color(0xFF282828) in its field: hook the color before the store.
         for (field in SURFACE_FIELDS) {
-            val initializer = mutableClassDefBy(field.substringBefore("->")).methods.single { it.name == "<clinit>" }
+            val owner = mutableClassDefBy(field.substringBefore("->"))
+            val initializer = owner.methods.singleOrNull { it.name == "<clinit>" }
+                ?: owner.methods.singleOrNull { it.name == "<init>" && it.parameterTypes.isEmpty() }
+                ?: throw PatchException("Expected an initializer for $field.")
             val code = initializer.implementation!!.instructions.toList()
             val constant = code.indices.singleOrNull { index -> storesSurface(code, index, field) }
                 ?: throw PatchException("Expected Spotify's #282828 surface stored in $field.")

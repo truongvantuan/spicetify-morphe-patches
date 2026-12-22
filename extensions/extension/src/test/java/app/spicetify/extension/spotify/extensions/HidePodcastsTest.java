@@ -29,7 +29,7 @@ import p.nh40;
 import p.ph40;
 
 /**
- * The fakes copy the shapes found in Spotify 9.2.4.2644's dex: the kept protobuf field names of Home's
+ * The fakes copy the shapes found in Spotify 9.2.10.3040's dex: the kept protobuf field names of Home's
  * casita messages and Search's searchview messages, and the obfuscated chips' public fields. The search
  * chip types live in package {@code p} under their real names, because the filter tells {@code jh40} from
  * {@code kh40} by class.
@@ -614,7 +614,7 @@ public class HidePodcastsTest {
         private final Object variant_ = null;
     }
 
-    /** Spotify's Home chip {@code Lp/fg30;}: its id in public field a, then its name, another id and its children. */
+    /** Spotify's Home chip {@code Lp/qj40;}: its id in public field a, then its name, another id and its children. */
     public static final class Chip {
         public final String a;
         public final String b = "Name";
@@ -698,7 +698,7 @@ public class HidePodcastsTest {
 
     // ---- Your Library's chips ----
 
-    /** A Your Library chip, a subclass of {@code Lp/w1e0;}, whose id comes from the kept getId(). */
+    /** A Your Library chip, a subclass of {@code Lp/gff0;}, whose id comes from the kept getId(). */
     public static final class LibraryChip {
         private final String id;
 

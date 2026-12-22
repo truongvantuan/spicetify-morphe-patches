@@ -21,7 +21,7 @@ import org.json.JSONObject;
 public final class HomePins {
     private static final int MAX_SHORTCUTS = 64;
     /**
-     * Spotify's own cap on the shortcuts grid: Lp/f3u1;->t takes 8 tiles before the hook sees them, unless
+     * Spotify's own cap on the shortcuts grid: Lp/shw1;->t takes 8 tiles before the hook sees them, unless
      * the section is uncapped, so the rows it sends are never cut below their own number.
      */
     private static final int MAX_TILES = 8;

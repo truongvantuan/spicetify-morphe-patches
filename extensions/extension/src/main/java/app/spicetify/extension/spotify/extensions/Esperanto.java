@@ -13,7 +13,7 @@ import java.util.TreeMap;
 /**
  * The esperanto messages the extensions send and receive over {@code sp://esperanto/<service>/
  * <method>}: request builders, response parsers and the player state value. The field numbers
- * were read from Spotify 9.1.80.2221's protobuf classes and are the same in 9.2.4.2644, and the
+ * were read from Spotify 9.1.80.2221's protobuf classes and are the same in 9.2.10.3040, and the
  * extensions patch checks them again against the APK it patches.
  */
 final class Esperanto {
@@ -380,7 +380,7 @@ final class Esperanto {
     /**
      * {@code UpdateContextRequest{1 session_id, 2 context}}: the playing item stays, and what comes
      * after it comes from {@code contextUri}. The app has no class for this message, so its numbers
-     * were read from the descriptor in 9.2.4.2644's native library.
+     * were read from the descriptor in 9.2.10.3040's native library.
      */
     static byte[] updateContext(String sessionId, String contextUri) {
         Wire.Writer request = new Wire.Writer();
@@ -559,7 +559,7 @@ final class Esperanto {
         return request.toByteArray();
     }
 
-    /** The four uris the app treats as Liked Songs ({@code Lp/p8e0;->a} in 9.2.4.2644). */
+    /** The four uris the app treats as Liked Songs ({@code Lp/p8e0;->a} in 9.2.10.3040). */
     static boolean isLikedSongs(String uri) {
         return LIKED_SONGS.equals(uri)
                 || "spotify:collection:tracks".equals(uri)

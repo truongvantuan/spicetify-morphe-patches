@@ -67,7 +67,7 @@ public final class HidePodcasts {
     }
 
     /**
-     * P1, {@code Lp/w4u;->k}: whether to drop a Home {@code Section} before Spotify maps it. True when
+     * P1, {@code Lp/onl;->k}: whether to drop a Home {@code Section} before Spotify maps it. True when
      * its items have at least one URI and all of them are podcasts', and, with audiobooks hidden, for the
      * audiobook InlineCard (case 34), which has no items.
      */
@@ -96,14 +96,14 @@ public final class HidePodcasts {
         }
     }
 
-    /** P3, {@code Lp/x820;->a}: Home's chips without Podcasts, its Following chip and, with audiobooks hidden, Audiobooks. */
+    /** P3, {@code Lp/va30;->a}: Home's chips without Podcasts, its Following chip and, with audiobooks hidden, Audiobooks. */
     public static List<?> filterHomeChips(List<?> chips) {
         try {
             Context context = on();
             if (context == null) return chips;
             boolean audiobooks = audiobooksHidden(context);
             return without(chips, HOME_CHIPS, chip -> {
-                Object id = chip.getClass().getField("a").get(chip); // Lp/fg30;->a, the server's chip id
+                Object id = chip.getClass().getField("a").get(chip); // Lp/qj40;->a, the server's chip id
                 return "podcasts-chip".equals(id) || "podcasts-following-chip".equals(id)
                         || audiobooks && "audiobooks-chip".equals(id);
             });
@@ -114,7 +114,7 @@ public final class HidePodcasts {
     }
 
     /**
-     * P4, {@code Lp/ne81;->b}: whether to drop a search result before Spotify maps it. Shows, episodes and
+     * P4, {@code Lp/jma1;->b}: whether to drop a search result before Spotify maps it. Shows, episodes and
      * chapters go by their type, audiobooks only while hidden, a section when everything in it goes, and
      * anything else by its URI. The URI never decides an audiobook, since it's a show URI too.
      */
@@ -131,14 +131,14 @@ public final class HidePodcasts {
         }
     }
 
-    /** P5, {@code Lp/rh40;-><init>}: Search's filter chips without Podcasts and, with audiobooks hidden, Audiobooks. */
+    /** P5, {@code Lp/n2n;-><init>}: Search's filter chips without Podcasts and, with audiobooks hidden, Audiobooks. */
     public static ArrayList<?> filterSearchChips(ArrayList<?> chips) {
         try {
             Context context = on();
             if (context == null) return chips;
             boolean audiobooks = audiobooksHidden(context);
             return (ArrayList<?>) without(chips, SEARCH_CHIPS, chip -> {
-                Object type = chip.getClass().getField("b").get(chip); // Lp/ph40;->b, an Lp/oh40;
+                Object type = chip.getClass().getField("b").get(chip); // Lp/dm50;->b, an Lp/cm50;
                 if (type == null) return false;
                 String kind = type.getClass().getName();
                 if (kind.equals("p.jh40")) return type.getClass().getField("a").getInt(type) == 2; // PODCAST_AND_EPISODES
@@ -151,7 +151,7 @@ public final class HidePodcasts {
     }
 
     /**
-     * P6, in {@code Lp/sfu;->invoke}: the Your Library chips that {@code Lp/x1e0;->a} built, without
+     * P6, in {@code Lp/qav;->invoke}: the Your Library chips that {@code Lp/hff0;->a} built, without
      * Podcasts and, with audiobooks hidden, Books and Authors. Downloaded podcasts and books are children
      * of the Downloaded chip, out of reach.
      */
@@ -161,7 +161,7 @@ public final class HidePodcasts {
             if (context == null) return chips;
             boolean audiobooks = audiobooksHidden(context);
             return without(chips, LIBRARY_CHIPS, chip -> {
-                Object id = chip.getClass().getMethod("getId").invoke(chip); // Lp/w1e0;->getId(), a kept name
+                Object id = chip.getClass().getMethod("getId").invoke(chip); // Lp/gff0;->getId(), a kept name
                 return "podcasts".equals(id) || audiobooks && ("books".equals(id) || "authors".equals(id));
             });
         } catch (Throwable e) {

@@ -19,10 +19,10 @@ class VerifyExtensionsDexTest {
     static final String CHIPS = VerifyExtensionsDex.CHIP_BRIDGE;
     static final String SHUFFLE = VerifyExtensionsDex.NOW_PLAYING_SHUFFLE;
     static final String PROVIDER = VerifyExtensionsDex.PLAYLIST_MENU_PROVIDER;
-    static final List<String> LIST_MENU = List.of("Lp/tf71;", "Lp/y84;", "Ljava/util/List;", "Ljava/util/List;", "Lp/xu4;");
+    static final List<String> LIST_MENU = List.of("Lp/zm91;", "Lp/m0f;", "Ljava/util/List;", "Ljava/util/List;", "Lp/qy4;");
     static final String FILTERS = VerifyExtensionsDex.HIDE_PODCASTS;
     static final String OBJECT = "Ljava/lang/Object;", LIST = "Ljava/util/List;", ARRAY_LIST = "Ljava/util/ArrayList;";
-    static final String CHIP_BUILDER = "Lp/x1e0;";
+    static final String CHIP_BUILDER = "Lp/hff0;";
     static final String ROUTER = VerifyExtensionsDex.NATIVE_ROUTER;
     static final String SERVICE = VerifyExtensionsDex.SERVICE;
     static final String BRIDGE = VerifyExtensionsDex.BRIDGE;
@@ -209,10 +209,10 @@ class VerifyExtensionsDexTest {
         classes.add(definition(VerifyExtensionsDex.INSTALLED, method(VerifyExtensionsDex.INSTALLED, "extensions", List.of(), "Z",
             0x09, 1, List.of(new ImmutableInstruction11n(Opcode.CONST_4, 0, capability ? 1 : 0), new ImmutableInstruction11x(Opcode.RETURN, 0)))));
         boolean chipsMoved = change == Change.CHIPS_IN_ANOTHER_CLASS;
-        classes.add(definition("Lp/xh10;", feeds("Lp/xh10;", chipsMoved ? Change.MISSING_CHIPS_HOOK : change)));
+        classes.add(definition("Lp/fn40;", feeds("Lp/fn40;", chipsMoved ? Change.MISSING_CHIPS_HOOK : change)));
         if (chipsMoved) classes.add(definition("Lp/elsewhere;", feeds("Lp/elsewhere;", Change.NONE)));
         boolean tapMoved = change == Change.TAP_IN_ANOTHER_CLASS;
-        classes.add(definition("Lp/mex;", chipEvents("Lp/mex;", tapMoved ? Change.MISSING_TAP_HOOK : change)));
+        classes.add(definition("Lp/orw;", chipEvents("Lp/orw;", tapMoved ? Change.MISSING_TAP_HOOK : change)));
         if (tapMoved) classes.add(definition("Lp/somewhere;", chipEvents("Lp/somewhere;", Change.NONE)));
         if (change != Change.MISSING_CHIP_TARGET) {
             classes.add(new ImmutableClassDef(CHIPS, 1, "Ljava/lang/Object;", List.of(), null, Set.of(), List.of(), List.of(
@@ -221,14 +221,14 @@ class VerifyExtensionsDexTest {
                     2, List.of(new ImmutableInstruction11n(Opcode.CONST_4, 0, 0), new ImmutableInstruction11x(Opcode.RETURN, 0))))));
         }
         boolean buttonMoved = change == Change.SHUFFLE_IN_ANOTHER_CLASS;
-        classes.add(shuffleButton("Lp/u3u;", buttonMoved ? Change.MISSING_SHUFFLE_HOOK : change));
+        classes.add(shuffleButton("Lp/zyu;", buttonMoved ? Change.MISSING_SHUFFLE_HOOK : change));
         if (buttonMoved) classes.add(shuffleButton("Lp/otherbutton;", Change.NONE));
         if (change != Change.MISSING_SHUFFLE_TARGET) {
             classes.add(definition(SHUFFLE, target(SHUFFLE, "onButton", List.of("Landroid/view/View;"), "V",
                 change == Change.PRIVATE_SHUFFLE_TARGET ? 0x0a : 0x09)));
         }
         boolean menuMoved = change == Change.PROVIDERS_IN_ANOTHER_CLASS;
-        classes.add(listMenu("Lp/mve0;", menuMoved ? Change.MISSING_PROVIDERS_HOOK : change));
+        classes.add(listMenu("Lp/wfg0;", menuMoved ? Change.MISSING_PROVIDERS_HOOK : change));
         if (menuMoved) classes.add(listMenu("Lp/othermenu;", Change.NONE));
         if (change != Change.MISSING_PROVIDERS_TARGET) {
             classes.add(definition(PROVIDER, target(PROVIDER, "providers", List.of("Ljava/util/List;"), "Ljava/util/List;",
@@ -263,7 +263,7 @@ class VerifyExtensionsDexTest {
         // P1: k(Section), 5 registers, so this is v3 and the section v4.
         var section = new ArrayList<Instruction>();
         var mapping = List.of(new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 3, 4, 0, 0, 0,
-                new ImmutableMethodReference("Lp/w4u;", "d", List.of("Lcom/spotify/casita/v1/resolved/Section;"), "Lp/tj80;")),
+                new ImmutableMethodReference("Lp/onl;", "d", List.of("Lcom/spotify/casita/v1/resolved/Section;"), "Lp/tj80;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
         if (change == Change.GATE_AFTER_MAPPING) section.addAll(mapping);
         if (hooked && change != Change.FILTER_ELSEWHERE) {
@@ -271,7 +271,7 @@ class VerifyExtensionsDexTest {
         }
         if (change != Change.GATE_AFTER_MAPPING) section.addAll(mapping);
         section.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0));
-        classes.add(definition("Lp/w4u;", method("Lp/w4u;", "k", List.of("Lcom/spotify/casita/v1/resolved/Section;"),
+        classes.add(definition("Lp/onl;", method("Lp/onl;", "k", List.of("Lcom/spotify/casita/v1/resolved/Section;"),
             "Lp/tj80;", 0x11, 5, section)));
         if (change == Change.FILTER_ELSEWHERE) {
             classes.add(definition("Lp/other;", method("Lp/other;", "k", List.of("Lcom/spotify/casita/v1/resolved/Section;"),
@@ -280,7 +280,7 @@ class VerifyExtensionsDexTest {
         // P2: Provided.getItemsList(), 1 register: this and the items are both v0.
         var items = new ArrayList<Instruction>();
         var field = new ImmutableInstruction22c(Opcode.IGET_OBJECT, 0, 0,
-            new ImmutableFieldReference("Lcom/spotify/casita/v1/resolved/Provided;", "items_", "Lp/r0b0;"));
+            new ImmutableFieldReference("Lcom/spotify/casita/v1/resolved/Provided;", "items_", "Lp/ebc0;"));
         boolean early = change == Change.ITEMS_BEFORE_THEIR_FIELD;
         if (!early) items.add(field);
         if (hooked) items.addAll(filter("filterHomeItems", LIST, LIST, 0, 0));
@@ -295,13 +295,13 @@ class VerifyExtensionsDexTest {
         homeChips.add(new ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 0, 20));
         homeChips.add(new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 1, new ImmutableTypeReference(ARRAY_LIST)));
         homeChips.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 1));
-        classes.add(definition("Lp/x820;", method("Lp/x820;", "a", List.of(LIST), ARRAY_LIST, 0x19, 21, homeChips)));
+        classes.add(definition("Lp/va30;", method("Lp/va30;", "a", List.of(LIST), ARRAY_LIST, 0x19, 21, homeChips)));
         // P4: ne81.b(Entity), 46 registers, so the entity is v45, past what invoke-static can name.
         var entity = new ArrayList<Instruction>();
         if (hooked) entity.addAll(gate("hideSearchEntity", 45, true, change));
         entity.add(new ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 0, 44));
         entity.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0));
-        classes.add(definition("Lp/ne81;", method("Lp/ne81;", "b", List.of("Lcom/spotify/searchview/proto/Entity;"),
+        classes.add(definition("Lp/jma1;", method("Lp/jma1;", "b", List.of("Lcom/spotify/searchview/proto/Entity;"),
             "Lp/ruz;", 0x11, 46, entity)));
         // P5: rh40's constructor, 2 registers: this in v0, the chips in v1.
         var searchChips = new ArrayList<Instruction>();
@@ -311,10 +311,10 @@ class VerifyExtensionsDexTest {
         if (!beforeSuper) searchChips.add(init);
         if (hooked) searchChips.addAll(filter("filterSearchChips", ARRAY_LIST, ARRAY_LIST, 1, 1));
         if (beforeSuper) searchChips.add(init);
-        searchChips.add(new ImmutableInstruction22c(Opcode.IPUT_OBJECT, 1, 0, new ImmutableFieldReference("Lp/rh40;", "a", ARRAY_LIST)));
+        searchChips.add(new ImmutableInstruction22c(Opcode.IPUT_OBJECT, 1, 0, new ImmutableFieldReference("Lp/n2n;", "a", ARRAY_LIST)));
         searchChips.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));
-        classes.add(definition("Lp/rh40;", method("Lp/rh40;", "<init>", List.of(ARRAY_LIST), "V", 0x10001, 2, searchChips)));
-        // P6: sfu.invoke, 16 registers, where the chip builder's list lands in v9 on its way to Lp/tbg0;.
+        classes.add(definition("Lp/n2n;", method("Lp/n2n;", "<init>", List.of(ARRAY_LIST), "V", 0x10001, 2, searchChips)));
+        // P6: sfu.invoke, 16 registers, where the chip builder's list lands in v9 on its way to Lp/pwh0;.
         var libraryChips = new ArrayList<Instruction>();
         var build = List.of(new ImmutableInstruction3rc(Opcode.INVOKE_INTERFACE_RANGE, 7, 6, new ImmutableMethodReference(
                 CHIP_BUILDER, "a", List.of("Z", "Z", "Lspotify/your_library/esperanto/proto/YourLibraryResponseHeader;", LIST, LIST), LIST)),
@@ -325,7 +325,7 @@ class VerifyExtensionsDexTest {
         if (change == Change.SECOND_FILTER) libraryChips.addAll(filter("filterLibraryChips", LIST, LIST, 9, 9));
         if (beforeBuilder) libraryChips.addAll(build);
         libraryChips.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 9));
-        classes.add(definition("Lp/sfu;", method("Lp/sfu;", "invoke", List.of(OBJECT, OBJECT), OBJECT, 0x11, 16, libraryChips)));
+        classes.add(definition("Lp/qav;", method("Lp/qav;", "invoke", List.of(OBJECT, OBJECT), OBJECT, 0x11, 16, libraryChips)));
         // The extension's own settings call HidePodcasts too, for the audiobook switch, in every APK the settings
         // patch builds. Those calls aren't hooks.
         var settings = "Lapp/spicetify/extension/spotify/settings/ExtensionSettings;";
@@ -387,7 +387,7 @@ class VerifyExtensionsDexTest {
             methods.add(method(owner, "close", List.of(), "V", 0x11, 6, stopBody(Change.NONE, true)));
         }
         if (change == Change.BRIDGE_HOOK_IN_ANOTHER_CONSTRUCTOR) {
-            methods.add(method(owner, "<init>", List.of("Lp/pao;", "Z"), "V", 0x10001, 5,
+            methods.add(method(owner, "<init>", List.of("Lp/g0p;", "Z"), "V", 0x10001, 5,
                 List.of(schedule(), bridgeHook(0), new ImmutableInstruction10x(Opcode.RETURN_VOID))));
         }
         return new ImmutableClassDef(owner, 1, OBJECT, List.of(), null, Set.of(), List.of(), methods);
@@ -402,7 +402,7 @@ class VerifyExtensionsDexTest {
         if (change == Change.BRIDGE_AFTER_ANOTHER_CALL) code.add(stop(0, "destroy"));
         if (!withoutHook && change != Change.BEFORE_SCHEDULING) code.add(bridgeHook(change == Change.WRONG_REGISTER ? 2 : 0));
         code.add(new ImmutableInstruction10x(Opcode.RETURN_VOID));
-        return method(owner, "<init>", List.of("Lp/pao;"), "V", 0x10001, 4, code);
+        return method(owner, "<init>", List.of("Lp/g0p;"), "V", 0x10001, 4, code);
     }
 
     /** A class whose constructor starts a native router too, and has no hook. */
@@ -422,7 +422,7 @@ class VerifyExtensionsDexTest {
      */
     List<Instruction> stopBody(Change change, boolean hooked) {
         var load = new ImmutableInstruction22c(Opcode.IGET_OBJECT, 0, 5, change == Change.SHUTDOWN_LOADS_ANOTHER_FIELD
-            ? new ImmutableFieldReference(SERVICE, "a", "Lp/qe51;") : new ImmutableFieldReference(SERVICE, "b", ROUTER));
+            ? new ImmutableFieldReference(SERVICE, "a", "Lp/bl71;") : new ImmutableFieldReference(SERVICE, "b", ROUTER));
         List<Instruction> code = new ArrayList<>();
         if (hooked && change == Change.SHUTDOWN_BEFORE_THE_LOAD) code.add(shutdownHook(0));
         code.add(load);
@@ -448,8 +448,8 @@ class VerifyExtensionsDexTest {
     }
 
     /**
-     * The track menu, Lp/umj1;->e, from the model's new-instance on: the model in v3, three arguments moved
-     * for the header, which is built into v0 by Lp/umj1;->f, T1, then the model's default mask in v4 and the
+     * The track menu, Lp/mam1;->e, from the model's new-instance on: the model in v3, three arguments moved
+     * for the header, which is built into v0 by Lp/mam1;->f, T1, then the model's default mask in v4 and the
      * constructor call, with the frozen list in v1. T1 moves the track from v50, the third parameter of the
      * 30, to v4, which the mask overwrites right after. TRACK_IN_ANOTHER_CLASS gives the same code to another class.
      */
@@ -464,7 +464,7 @@ class VerifyExtensionsDexTest {
         hook.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, change == Change.TRACK_RESULT_DROPPED ? 2 : 1));
         var freeze = List.of(
             new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 1, 0, 0, 0, 0, new ImmutableMethodReference(
-                "Lp/dju0;", "j", List.of("Ljava/util/List;"), "Lp/lje0;")),
+                "Lp/dju0;", "j", List.of("Ljava/util/List;"), "Lp/r3g0;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 1));
         var header = List.of(
             new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 3, new ImmutableTypeReference(MODEL)),
@@ -474,11 +474,11 @@ class VerifyExtensionsDexTest {
             new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 5, 0, 2, 4, 5, 6, new ImmutableMethodReference(
                 change == Change.TRACK_AFTER_ANOTHER_HEADER ? "Lp/other;" : TRACK_MENU, "f",
                 List.of(COLLECTION_TRACK, "Lcom/spotify/cosmos/util/proto/AlbumMetadata;",
-                    "Lcom/spotify/cosmos/util/proto/TrackArtistMetadata;", "Z"), "Lp/yfn;")),
+                    "Lcom/spotify/cosmos/util/proto/TrackArtistMetadata;", "Z"), "Lp/t4o;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
         var mask = new ImmutableInstruction11n(Opcode.CONST_4, 4, change == Change.TRACK_MASK_CHANGED ? 3 : 4);
         var build = new ImmutableInstruction35c(Opcode.INVOKE_DIRECT, 4, 3, 0, 1, 4, 0, new ImmutableMethodReference(
-            change == Change.TRACK_BEFORE_ANOTHER_MODEL ? "Lp/other;" : MODEL, "<init>", List.of("Lp/yfn;", "Ljava/util/List;", "I"), "V"));
+            change == Change.TRACK_BEFORE_ANOTHER_MODEL ? "Lp/other;" : MODEL, "<init>", List.of("Lp/t4o;", "Ljava/util/List;", "I"), "V"));
         boolean hooked = !unhooked(change) && change != Change.ONLY_FILTERS && change != Change.BRIDGE_ONLY
             && change != Change.MISSING_TRACK_HOOK;
         List<Instruction> code = new ArrayList<>(freeze);
@@ -494,7 +494,7 @@ class VerifyExtensionsDexTest {
     }
 
     /**
-     * The artist menu, Lp/jz6;->invokeSuspend, from its frozen item list on: the list in v0, T2, the model's
+     * The artist menu, Lp/xy6;->invokeSuspend, from its frozen item list on: the list in v0, T2, the model's
      * new-instance into v1, and the read of the artist that the model's code starts with, from v35. T2 moves that
      * artist to v1, which the new-instance overwrites right after.
      */
@@ -509,7 +509,7 @@ class VerifyExtensionsDexTest {
         var freeze = List.of(
             new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 3, 0, 0, 0, 0, new ImmutableMethodReference(
                 change == Change.ARTIST_AFTER_ANOTHER_LIST ? "Lp/other;" : "Lp/dju0;", "j",
-                List.of("Ljava/util/List;"), "Lp/lje0;")),
+                List.of("Ljava/util/List;"), "Lp/r3g0;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
         var model = new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 1, new ImmutableTypeReference(
             change == Change.ARTIST_BEFORE_ANOTHER_MODEL ? "Lp/other;" : MODEL));
@@ -532,13 +532,13 @@ class VerifyExtensionsDexTest {
     }
 
     /**
-     * Home's feed mapping, Lp/xh10;->p (8 registers, so the chips are v4 and v5 is free): Lp/x820;->a rewrites the
+     * Home's feed mapping, Lp/fn40;->p (8 registers, so the chips are v4 and v5 is free): Lp/va30;->a rewrites the
      * chips from v5 into v4, the chip bridge replaces them in v4, and a new ArrayList in v5 copies them.
      */
     ImmutableMethod feeds(String owner, Change change) {
         var rewrite = List.of(
             new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 5, 0, 0, 0, 0, new ImmutableMethodReference(
-                change == Change.CHIPS_AFTER_ANOTHER_CALL ? "Lp/other;" : "Lp/x820;", "a", List.of("Ljava/util/List;"),
+                change == Change.CHIPS_AFTER_ANOTHER_CALL ? "Lp/other;" : "Lp/va30;", "a", List.of("Ljava/util/List;"),
                 "Ljava/util/ArrayList;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 4));
         var hook = List.of(
@@ -555,22 +555,22 @@ class VerifyExtensionsDexTest {
         code.add(copy);
         if (hooked && change == Change.CHIPS_AFTER_THE_COPY) code.addAll(hook);
         code.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 5));
-        return method(owner, "p", List.of("Lp/hp50;", "Z", "Lp/gnn;"), OBJECT, 0x11, 8, code);
+        return method(owner, "p", List.of("Lp/hp50;", "Z", "Lp/zbo;"), OBJECT, 0x11, 8, code);
     }
 
     /**
-     * Home's chip events, Lp/mex;->invoke: a tap's Lp/mo10; is built from the chip's id in v1 into v0, the chip bridge
+     * Home's chip events, Lp/orw;->invoke: a tap's Lp/hcb0; is built from the chip's id in v1 into v0, the chip bridge
      * takes the id and skips to the case's return-object v11 when it handled the tap, and otherwise the event
-     * goes to Home's loop, Lp/po50;->invoke.
+     * goes to Home's loop, Lp/flt;->invoke.
      */
     ImmutableMethod chipEvents(String owner, Change change) {
-        String type = change == Change.TAP_AFTER_ANOTHER_EVENT ? "Lp/other;" : "Lp/mo10;";
+        String type = change == Change.TAP_AFTER_ANOTHER_EVENT ? "Lp/other;" : "Lp/hcb0;";
         var event = List.of(
             new ImmutableInstruction21c(Opcode.NEW_INSTANCE, 0, new ImmutableTypeReference(type)),
             new ImmutableInstruction35c(Opcode.INVOKE_DIRECT, 2, 0, 1, 0, 0, 0,
                 new ImmutableMethodReference(type, "<init>", List.of("Ljava/lang/String;"), "V")));
         var send = new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 3, 0, 0, 0, 0,
-            new ImmutableMethodReference("Lp/po50;", "invoke", List.of("Ljava/lang/Object;"), "Ljava/lang/Object;"));
+            new ImmutableMethodReference("Lp/flt;", "invoke", List.of("Ljava/lang/Object;"), "Ljava/lang/Object;"));
         boolean hooked = !unhooked(change) && change != Change.BRIDGE_ONLY && change != Change.MISSING_TAP_HOOK;
         // A branch counts code units from the if-nez: itself 2, the event 2 and 3, a nop 1, the send 3 and the
         // goto 1. TAP_SKIPS_ELSEWHERE lands on the goto instead of the return.
@@ -600,10 +600,10 @@ class VerifyExtensionsDexTest {
     }
 
     /**
-     * Now Playing's shuffle button, Lp/u3u;: its constructor stores the button from v2 in field t, N1 hands v2 to
+     * Now Playing's shuffle button, Lp/zyu;: its constructor stores the button from v2 in field t, N1 hands v2 to
      * NowPlayingShuffle, and the constructor returns. 6 registers, so this is v4. SHUFFLE_IN_ANOTHER_METHOD
      * moves that ending, hook and all, into another method of the class with the same parameters, and
-     * SHUFFLE_IN_ANOTHER_CLASS gives the same code, still storing into Lp/u3u;'s field, to another class.
+     * SHUFFLE_IN_ANOTHER_CLASS gives the same code, still storing into Lp/zyu;'s field, to another class.
      */
     ImmutableClassDef shuffleButton(String owner, Change change) {
         boolean hooked = !unhooked(change) && change != Change.BRIDGE_ONLY && change != Change.MISSING_SHUFFLE_HOOK;
@@ -617,10 +617,10 @@ class VerifyExtensionsDexTest {
         return new ImmutableClassDef(owner, 1, "Ljava/lang/Object;", List.of(), null, Set.of(), List.of(), methods);
     }
 
-    /** The store of the button into Lp/u3u;'s field, N1 when {@code hooked}, and the return. */
+    /** The store of the button into Lp/zyu;'s field, N1 when {@code hooked}, and the return. */
     List<Instruction> buttonEnd(Change change, boolean hooked) {
         var store = new ImmutableInstruction22c(Opcode.IPUT_OBJECT,
-            change == Change.SHUFFLE_AFTER_ANOTHER_REGISTERS_STORE ? 3 : 2, 4, new ImmutableFieldReference("Lp/u3u;",
+            change == Change.SHUFFLE_AFTER_ANOTHER_REGISTERS_STORE ? 3 : 2, 4, new ImmutableFieldReference("Lp/zyu;",
                 change == Change.SHUFFLE_AFTER_ANOTHER_FIELD ? "i" : "t", OBJECT));
         var hook = new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, change == Change.SHUFFLE_PASSES_ANOTHER_REGISTER ? 3 : 2,
             0, 0, 0, 0, new ImmutableMethodReference(SHUFFLE, "onButton", List.of("Landroid/view/View;"), "V"));
@@ -634,10 +634,10 @@ class VerifyExtensionsDexTest {
     }
 
     /**
-     * The list menu, Lp/mve0;: its constructor (6 registers, so this is v0 and the item providers are v4) stores
+     * The list menu, Lp/wfg0;: its constructor (6 registers, so this is v0 and the item providers are v4) stores
      * another list in field c, M1 replaces the providers in v4, and the constructor stores them in field d.
      * PROVIDERS_IN_ANOTHER_METHOD moves that code, hook and all, into another method of the class with the same
-     * parameters, and PROVIDERS_IN_ANOTHER_CLASS gives the same code, still storing into Lp/mve0;'s fields, to
+     * parameters, and PROVIDERS_IN_ANOTHER_CLASS gives the same code, still storing into Lp/wfg0;'s fields, to
      * another class.
      */
     ImmutableClassDef listMenu(String owner, Change change) {
@@ -649,16 +649,16 @@ class VerifyExtensionsDexTest {
         return new ImmutableClassDef(owner, 1, "Ljava/lang/Object;", List.of(), null, Set.of(), List.of(), methods);
     }
 
-    /** The stores of Lp/mve0;'s fields c and d, with M1 before the store of d when {@code hooked}, and the return. */
+    /** The stores of Lp/wfg0;'s fields c and d, with M1 before the store of d when {@code hooked}, and the return. */
     List<Instruction> providersStore(Change change, boolean hooked) {
         var hook = List.of(
             new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, change == Change.PROVIDERS_PASS_ANOTHER_REGISTER ? 3 : 4,
                 0, 0, 0, 0, new ImmutableMethodReference(PROVIDER, "providers", List.of("Ljava/util/List;"), "Ljava/util/List;")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, change == Change.PROVIDERS_RESULT_DROPPED ? 5 : 4));
         var store = new ImmutableInstruction22c(Opcode.IPUT_OBJECT, 4, change == Change.PROVIDERS_STORED_ELSEWHERE ? 1 : 0,
-            new ImmutableFieldReference("Lp/mve0;", change == Change.PROVIDERS_BEFORE_ANOTHER_STORE ? "c" : "d", "Ljava/util/List;"));
+            new ImmutableFieldReference("Lp/wfg0;", change == Change.PROVIDERS_BEFORE_ANOTHER_STORE ? "c" : "d", "Ljava/util/List;"));
         List<Instruction> code = new ArrayList<>();
-        code.add(new ImmutableInstruction22c(Opcode.IPUT_OBJECT, 3, 0, new ImmutableFieldReference("Lp/mve0;", "c", "Ljava/util/List;")));
+        code.add(new ImmutableInstruction22c(Opcode.IPUT_OBJECT, 3, 0, new ImmutableFieldReference("Lp/wfg0;", "c", "Ljava/util/List;")));
         if (hooked && change != Change.PROVIDERS_AFTER_THE_STORE) code.addAll(hook);
         code.add(store);
         if (hooked && change == Change.PROVIDERS_AFTER_THE_STORE) code.addAll(hook);
@@ -680,7 +680,7 @@ class VerifyExtensionsDexTest {
     }
 
     static List<String> trackMenuParameters() {
-        var parameters = new ArrayList<String>(List.of("Ljava/lang/String;", "Lp/the0;", VerifyExtensionsDex.COLLECTION_TRACK));
+        var parameters = new ArrayList<String>(List.of("Ljava/lang/String;", "Lp/a2g0;", VerifyExtensionsDex.COLLECTION_TRACK));
         while (parameters.size() < 30) parameters.add("Ljava/lang/Object;");
         return List.copyOf(parameters);
     }

@@ -5,7 +5,7 @@ This repository publishes patch source and bundles, not Spotify APKs.
 
 <!-- prettier-ignore -->
 > [!NOTE]
-> These patches target Spotify 9.2.4.2644, ARM64. Other Spotify versions are
+> These patches target Spotify 9.2.10.3040, ARM64. Other Spotify versions are
 > not supported.
 
 [**➕ Add Spicetify to Morphe**](https://morphe.software/add-source?github=spicetify/morphe-patches/tree/main)
@@ -38,6 +38,7 @@ Pixel 8 with a 35,000-track Jellyfin library.
 | Hide Home and Browse ads | Yes | Hides image and video brand-ad sections on Home and Browse. |
 | Hide player ad cards | Yes | Hides image brand-ad cards and embedded ad pages in Now Playing. |
 | Hide Premium tab | Yes | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. |
+| Disable Play Integrity session plugin | Opt-in | Experimental mitigation for issue #45, where playback stops loading after about a day on a re-signed build. It disables Spotify's `PlayIntegritySessionPlugin` registration; it cannot bypass a server-side account flag. |
 | Local files from a server | Opt-in | Streams an HTTPS WebDAV folder or Jellyfin library into Local Files and Your Library, with its own filter chip. Requires Android 8 or later, byte-range support, and Spotify's Local audio files setting; configure the server in Spotify's Spicetify settings. Not available for root mount installs, because its track provider and server browser must be in the manifest. |
 
 <!-- PATCHES_START EXPANDED -->
@@ -48,7 +49,7 @@ Pixel 8 with a 35,000-track Jellyfin library.
 
 **🎯 Supported versions:**
 
-| 9.2.4.2644 |
+| 9.2.10.3040 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -90,7 +91,7 @@ instead of adding it again. To add it manually and patch Spotify:
    If your source uses the former `dev` URL, switch to this `main` URL.
 
 3. Return to the app list. Spotify appears with the target version
-   `9.2.4.2644`, ARM64 build `148916300`.
+   `9.2.10.3040`, ARM64 build `149705504`.
 4. To change which patches you install, open **Settings > Advanced** and
    enable **Expert mode** before selecting Spotify.
 5. Select **Spotify**, choose **No, I already have an APK**, and select your
@@ -109,12 +110,21 @@ not distribute Spotify.
 
 Patching refuses an APK whose classes differ from the ones the patches were
 written against. They were checked against this file, the universal build from
-APKMirror:
+APKPure:
 
-- File name: `com.spotify.music_9.2.4.2644-148916300_minAPI24(arm64-v8a,armeabi-v7a,x86,x86_64)(nodpi)_apkmirror.com.apk`
-- SHA-256: `997b1abe9c5f47df677d3d2d8ec05d5333e968fa89f51cc1cddfc03aad7ec82c`
+- File name: `Spotify_9.2.10.3040_APKPure.apk`
+- SHA-256: `130f2e30d364fcd6e887240d26c185afc6ffe2c2a61a1bd4c43a8f3ab5d0e9c7`
 - Signed by Spotify, certificate SHA-256:
   `6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd`
+
+### Playback stops loading after signing in
+
+If playback works for about a day after patching and then tracks skip or nothing loads
+(issue #45), Spotify has flagged the re-signed client on its servers. The experimental
+**Disable Play Integrity session plugin** patch stops Spotify's session integrity plugin
+from registering and can be selected in Expert mode. It is not a guaranteed fix: the gate
+is server-side, and an account that is already flagged may need stock Spotify or a fresh
+session. Reporting a log from a stock replay helps distinguish a patch bug from the gate.
 
 If patching fails with "Spotify settings ABI changed", compare your file with
 these values (`sha256sum` and `apksigner verify --print-certs`) before

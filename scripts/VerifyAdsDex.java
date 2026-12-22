@@ -14,15 +14,15 @@ class VerifyAdsDex {
     static final String HELPER = "Lapp/spicetify/extension/spotify/ads/BrandAds;";
     static final String PLAYER_HELPER = "Lapp/spicetify/extension/spotify/ads/PlayerAdCards;";
     static final String INSTALLED = "Lapp/spicetify/extension/spotify/settings/InstalledPatches;";
-    static final Map<String, String> CALLERS = Map.of("Lp/yl80;", "invoke", "Lp/xir;", "z", "Lp/b661;", "a");
-    static final String BROWSE_CALLER = "Lp/b661;";
-    static final String IMAGE_AD_CALLER = "Lp/uag1;";
-    static final String EMBEDDED_AD_OWNER = "Lp/a9w;";
+    static final Map<String, String> CALLERS = Map.of("Lp/wt90;", "invoke", "Lp/w2s;", "z", "Lp/ad81;", "a");
+    static final String BROWSE_CALLER = "Lp/ad81;";
+    static final String IMAGE_AD_CALLER = "Lp/lqi1;";
+    static final String EMBEDDED_AD_OWNER = "Lp/zdw;";
     static final String EMBEDDED_AD_METHOD = "k";
-    static final List<String> MODELS = List.of("Lp/r0b0;",
+    static final List<String> MODELS = List.of("Lp/ebc0;",
             "Lcom/spotify/casita/v1/resolved/Section;", "Lcom/spotify/browsita/v1/resolved/Section;",
             "Lcom/spotify/casita/v1/resolved/HomeStructure;", "Lcom/spotify/browsita/v1/resolved/BrowseStructure;");
-    static final List<String> PLAYER_MODELS = List.of("Lcom/spotify/scrollsita/v1/Section;", "Lp/akr0;", "Lp/owv;", "Lp/wly;");
+    static final List<String> PLAYER_MODELS = List.of("Lcom/spotify/scrollsita/v1/Section;", "Lp/lgt0;", "Lp/fsw;", "Lp/fni;");
 
     static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
@@ -78,8 +78,8 @@ class VerifyAdsDex {
                 require(enabled && method.getName().equals(CALLERS.get(cls.getType())) && seen.add(cls.getType()),
                         "Unexpected or duplicate brand-ad caller");
                 boolean browse = cls.getType().equals(BROWSE_CALLER);
-                String getter = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;->o()Lp/r0b0;"
-                        : "Lcom/spotify/casita/v1/resolved/HomeStructure;->p()Lp/r0b0;";
+                String getter = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;->o()Lp/ebc0;"
+                        : "Lcom/spotify/casita/v1/resolved/HomeStructure;->p()Lp/ebc0;";
                 require(index >= 2 && index + 1 < code.size()
                         && code.get(index - 2).getOpcode() == Opcode.INVOKE_VIRTUAL
                         && reference(code.get(index - 2)).equals(getter)

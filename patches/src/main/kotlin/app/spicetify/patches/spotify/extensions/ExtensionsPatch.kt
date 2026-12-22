@@ -26,22 +26,22 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.value.IntEncodedValue
 import java.util.Properties
 
-// The router service lost its kept name in 9.2.4.2644; the snapshot pins it as this, and H1 finds it by what it calls.
-private const val COSMOS_SERVICE = "Lp/ggb1;"
+// The router service lost its kept name in 9.2.10.3040; the snapshot pins it as this, and H1 finds it by what it calls.
+private const val COSMOS_SERVICE = "Lp/pqd1;"
 private const val NATIVE_ROUTER = "Lcom/spotify/cosmos/cosmosimpl/NativeRouter;"
 private const val PLAYER_BRIDGE = "Lapp/spicetify/extension/spotify/extensions/PlayerBridge;"
 private const val MENU_BRIDGE = "Lapp/spicetify/extension/spotify/extensions/nativebridge/MenuBridge;"
-private const val TRACK_MENU = "Lp/umj1;"
-private const val ARTIST_MENU = "Lp/jz6;"
-private const val MENU_MODEL = "Lp/bjn;"
+private const val TRACK_MENU = "Lp/mam1;"
+private const val ARTIST_MENU = "Lp/xy6;"
+private const val MENU_MODEL = "Lp/z7o;"
 private const val COLLECTION_TRACK = "Lspotify/collection/esperanto/proto/CollectionTrack;"
 private const val COLLECTION_ARTIST = "Lspotify/collection/esperanto/proto/CollectionArtist;"
 private const val ARTIST_METADATA = "Lcom/spotify/cosmos/util/proto/ArtistMetadata;"
-private const val HOME_FEEDS = "Lp/xh10;"
-private const val CHIP_EVENTS = "Lp/mex;"
+private const val HOME_FEEDS = "Lp/fn40;"
+private const val CHIP_EVENTS = "Lp/orw;"
 private const val HOME_CHIP_BRIDGE = "Lapp/spicetify/extension/spotify/extensions/nativebridge/HomeChipBridge;"
-private const val SHUFFLE_BUTTON = "Lp/u3u;"
-private const val LIST_MENU = "Lp/mve0;"
+private const val SHUFFLE_BUTTON = "Lp/zyu;"
+private const val LIST_MENU = "Lp/wfg0;"
 private const val PLAYLIST_MENU_PROVIDER =
     "Lapp/spicetify/extension/spotify/extensions/nativebridge/PlaylistMenuProvider;"
 private const val HIDE_PODCASTS = "Lapp/spicetify/extension/spotify/extensions/HidePodcasts;"
@@ -169,7 +169,7 @@ internal val playerBridgePatch = bytecodePatch {
         // it is the one class whose constructor starts the router's scheduling.
         val services = mutableListOf<ClassDef>()
         classDefForEach { if (isCosmosService(it)) services += it }
-        val abiChanged = PatchException("Spotify extensions ABI changed: $COSMOS_SERVICE. Use the verified Spotify 9.2.4.2644 APK.")
+        val abiChanged = PatchException("Spotify extensions ABI changed: $COSMOS_SERVICE. Use the verified Spotify 9.2.10.3040 APK.")
         val service = mutableClassDefBy(services.singleOrNull()?.takeIf { it.type == COSMOS_SERVICE } ?: throw abiChanged)
         val constructor = service.methods.single { it.name == "<init>" }
         val shutdown = service.methods.single { it.name == "shutdown" && it.parameterTypes.isEmpty() }
@@ -213,28 +213,28 @@ val extensionsPatch = bytecodePatch(
             it.name == "e" && it.parameterTypes.getOrNull(2) == COLLECTION_TRACK
         }
         if (!isTrackMenuEnd(trackMenu.implementation!!.instructions, 1725)) {
-            throw PatchException("Spotify extensions ABI changed: $TRACK_MENU. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $TRACK_MENU. Use the verified Spotify 9.2.10.3040 APK.")
         }
         val track = parameterRegister(trackMenu.implementation!!.registerCount, trackMenu.parameterTypes, 2)
         val artistMenu = mutableClassDefBy(ARTIST_MENU).methods.single {
             it.name == "invokeSuspend" && it.parameterTypes == listOf("Ljava/lang/Object;")
         }
         val artist = artistRegister(artistMenu.implementation!!.instructions, 1300)
-            ?: throw PatchException("Spotify extensions ABI changed: $ARTIST_MENU. Use the verified Spotify 9.2.4.2644 APK.")
+            ?: throw PatchException("Spotify extensions ABI changed: $ARTIST_MENU. Use the verified Spotify 9.2.10.3040 APK.")
 
-        // A and B: Home's filter row gets the Random pill once Lp/x820;->a has rewritten the server's chips,
+        // A and B: Home's filter row gets the Random pill once Lp/va30;->a has rewritten the server's chips,
         // which v4 holds until 79 copies them. Each chip tap is offered to the chip bridge before its
-        // Lp/mo10; reaches Home's loop at 854. v1, the chip's id, is dead after 853, so it takes the answer,
+        // Lp/hcb0; reaches Home's loop at 854. v1, the chip's id, is dead after 853, so it takes the answer,
         // and a handled tap skips to the case's return at 866.
         val homeFeeds = mutableClassDefBy(HOME_FEEDS).methods.single { it.name == "p" }
         if (!isChipsCopy(homeFeeds.implementation!!.instructions, 79)) {
-            throw PatchException("Spotify extensions ABI changed: $HOME_FEEDS. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $HOME_FEEDS. Use the verified Spotify 9.2.10.3040 APK.")
         }
         val chipEvents = mutableClassDefBy(CHIP_EVENTS).methods.single {
             it.name == "invoke" && it.parameterTypes == listOf("Ljava/lang/Object;", "Ljava/lang/Object;")
         }
         if (!isChipTapSend(chipEvents.implementation!!.instructions, 854, 866)) {
-            throw PatchException("Spotify extensions ABI changed: $CHIP_EVENTS. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $CHIP_EVENTS. Use the verified Spotify 9.2.10.3040 APK.")
         }
 
         // N1: Now Playing's shuffle button gets its long-press at the end of its constructor, where v2
@@ -243,40 +243,40 @@ val extensionsPatch = bytecodePatch(
             it.name == "<init>" && it.parameterTypes == listOf("Landroid/content/Context;")
         }
         if (!isShuffleButtonEnd(shuffleButton.implementation!!.instructions, 63)) {
-            throw PatchException("Spotify extensions ABI changed: $SHUFFLE_BUTTON. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $SHUFFLE_BUTTON. Use the verified Spotify 9.2.10.3040 APK.")
         }
 
         // M1: the list menu, which playlists and Liked Songs open, gets one more item provider. v4 holds
         // the providers until 4 stores them.
         val listMenu = mutableClassDefBy(LIST_MENU).methods.single {
             it.name == "<init>" &&
-                it.parameterTypes == listOf("Lp/tf71;", "Lp/y84;", "Ljava/util/List;", "Ljava/util/List;", "Lp/xu4;")
+                it.parameterTypes == listOf("Lp/zm91;", "Lp/m0f;", "Ljava/util/List;", "Ljava/util/List;", "Lp/qy4;")
         }
         if (!isItemProvidersStore(listMenu.implementation!!.instructions.getOrNull(4))) {
-            throw PatchException("Spotify extensions ABI changed: $LIST_MENU. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $LIST_MENU. Use the verified Spotify 9.2.10.3040 APK.")
         }
 
         // P1 to P6: Hide podcasts' filters. Each index must hold the instruction found there in this
         // build, so a wrong index refuses.
-        val homeSection = hookSite("Lp/w4u;", "k", listOf(SECTION), 0,
-            Opcode.INVOKE_VIRTUAL, "Lp/w4u;->d($SECTION)Lp/tj80;")
+        val homeSection = hookSite("Lp/onl;", "k", listOf(SECTION), 0,
+            Opcode.INVOKE_VIRTUAL, "Lp/onl;->d($SECTION)Lp/tj80;")
         val homeItems = mutableClassDefBy(PROVIDED).methods.single { it.name == "getItemsList" }
         if (!isItemsGetter(homeItems.implementation!!.instructions)) {
-            throw PatchException("Spotify extensions ABI changed: $PROVIDED. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $PROVIDED. Use the verified Spotify 9.2.10.3040 APK.")
         }
         // P3's list is copied into v0 first, so its second instruction must be the ArrayList the code builds next.
-        val homeChips = hookSite("Lp/x820;", "a", listOf("Ljava/util/List;"), 0, Opcode.MOVE_OBJECT_FROM16)
-        hookSite("Lp/x820;", "a", listOf("Ljava/util/List;"), 2, Opcode.NEW_INSTANCE, "Ljava/util/ArrayList;")
-        val searchEntity = hookSite("Lp/ne81;", "b", listOf("Lcom/spotify/searchview/proto/Entity;"), 0,
+        val homeChips = hookSite("Lp/va30;", "a", listOf("Ljava/util/List;"), 0, Opcode.MOVE_OBJECT_FROM16)
+        hookSite("Lp/va30;", "a", listOf("Ljava/util/List;"), 2, Opcode.NEW_INSTANCE, "Ljava/util/ArrayList;")
+        val searchEntity = hookSite("Lp/jma1;", "b", listOf("Lcom/spotify/searchview/proto/Entity;"), 0,
             Opcode.MOVE_OBJECT_FROM16)
-        val searchChips = hookSite("Lp/rh40;", "<init>", listOf("Ljava/util/ArrayList;"), 1,
-            Opcode.IPUT_OBJECT, "Lp/rh40;->a:Ljava/util/ArrayList;")
+        val searchChips = hookSite("Lp/n2n;", "<init>", listOf("Ljava/util/ArrayList;"), 1,
+            Opcode.IPUT_OBJECT, "Lp/n2n;->a:Ljava/util/ArrayList;")
         // P6 takes the Your Library chips as Spotify's mapper gets them from the chip builder, on their way
-        // to Lp/tbg0;'s constructor. Not in that constructor: the server-files patch pins Lp/tbg0;, and
-        // patches run in name order, so a changed Lp/tbg0; would refuse that patch whenever it ran second.
-        val libraryChips = hookSite("Lp/sfu;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 50,
-            Opcode.INVOKE_INTERFACE_RANGE, "Lp/x1e0;->a(ZZL$LIBRARY_HEADER;Ljava/util/List;Ljava/util/List;)Ljava/util/List;")
-        hookSite("Lp/sfu;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 51, Opcode.MOVE_RESULT_OBJECT)
+        // to Lp/pwh0;'s constructor. Not in that constructor: the server-files patch pins Lp/pwh0;, and
+        // patches run in name order, so a changed Lp/pwh0; would refuse that patch whenever it ran second.
+        val libraryChips = hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 50,
+            Opcode.INVOKE_INTERFACE_RANGE, "Lp/hff0;->a(ZZL$LIBRARY_HEADER;Ljava/util/List;Ljava/util/List;)Ljava/util/List;")
+        hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 51, Opcode.MOVE_RESULT_OBJECT)
         val chips = libraryChips.getInstruction<OneRegisterInstruction>(51).registerA
 
         trackMenu.addInstructions(1725, """
@@ -347,13 +347,13 @@ val extensionsPatch = bytecodePatch(
 /** Refuses to patch unless each class of the extensions snapshot that [selected] picks has its recorded digest. */
 private fun BytecodePatchContext.checkSnapshot(selected: (String) -> Boolean) {
     val snapshot = Properties().apply {
-        NativeSettingsAbi::class.java.getResourceAsStream("/extensions/9.2.4.2644.properties")!!.use(::load)
+        NativeSettingsAbi::class.java.getResourceAsStream("/extensions/9.2.10.3040.properties")!!.use(::load)
     }
     for (type in snapshot.stringPropertyNames().filter(selected)) {
         val definition = classDefByOrNull(type)
             ?: throw PatchException("Spotify extensions ABI changed: missing $type")
         if (NativeSettingsAbi.digest(definition) != snapshot.getProperty(type)) {
-            throw PatchException("Spotify extensions ABI changed: $type. Use the verified Spotify 9.2.4.2644 APK.")
+            throw PatchException("Spotify extensions ABI changed: $type. Use the verified Spotify 9.2.10.3040 APK.")
         }
     }
 }
@@ -369,7 +369,7 @@ private fun BytecodePatchContext.hookSite(
 ): MutableMethod {
     val method = mutableClassDefBy(type).methods.single { it.name == name && it.parameterTypes == parameters }
     if (!isHookSite(method.implementation!!.instructions.getOrNull(index), opcode, reference)) {
-        throw PatchException("Spotify extensions ABI changed: $type. Use the verified Spotify 9.2.4.2644 APK.")
+        throw PatchException("Spotify extensions ABI changed: $type. Use the verified Spotify 9.2.10.3040 APK.")
     }
     return method
 }
@@ -379,8 +379,8 @@ internal fun isHookSite(instruction: Instruction?, opcode: Opcode, reference: St
     instruction?.opcode == opcode && (instruction as? ReferenceInstruction)?.reference?.toString() == reference
 
 /**
- * Whether [index] holds A's place in `Lp/xh10;->p`: `new-instance v5, ArrayList`, which copies
- * the chips, right after `move-result-object v4` took them from `Lp/x820;->a`. A replaces them in v4 first.
+ * Whether [index] holds A's place in `Lp/fn40;->p`: `new-instance v5, ArrayList`, which copies
+ * the chips, right after `move-result-object v4` took them from `Lp/va30;->a`. A replaces them in v4 first.
  */
 internal fun isChipsCopy(instructions: List<Instruction>, index: Int): Boolean {
     val chips = instructions.getOrNull(index - 1)
@@ -390,20 +390,20 @@ internal fun isChipsCopy(instructions: List<Instruction>, index: Int): Boolean {
 }
 
 /**
- * Whether [index] holds B's place in `Lp/mex;->invoke`: `invoke-virtual {v3, v0}, Lp/po50;->invoke`, which
- * sends a chip tap's `Lp/mo10;` to Home's loop, and [end] holds the `return-object v11` that B skips to.
+ * Whether [index] holds B's place in `Lp/orw;->invoke`: `invoke-virtual {v3, v0}, Lp/flt;->invoke`, which
+ * sends a chip tap's `Lp/hcb0;` to Home's loop, and [end] holds the `return-object v11` that B skips to.
  */
 internal fun isChipTapSend(instructions: List<Instruction>, index: Int, end: Int): Boolean {
     val send = instructions.getOrNull(index)
     val done = instructions.getOrNull(end)
-    return isHookSite(send, Opcode.INVOKE_VIRTUAL, "Lp/po50;->invoke(Ljava/lang/Object;)Ljava/lang/Object;") &&
+    return isHookSite(send, Opcode.INVOKE_VIRTUAL, "Lp/flt;->invoke(Ljava/lang/Object;)Ljava/lang/Object;") &&
         (send as FiveRegisterInstruction).registerC == 3 && send.registerD == 0 &&
         isHookSite(done, Opcode.RETURN_OBJECT) && (done as OneRegisterInstruction).registerA == 11
 }
 
 /**
  * Whether [index] holds N1's place in the shuffle button's constructor: `return-void`, right after
- * `iput-object v2, v4, Lp/u3u;->t`, which stores the button that N1 passes on from v2. The field is an
+ * `iput-object v2, v4, Lp/zyu;->t`, which stores the button that N1 passes on from v2. The field is an
  * Object now, since the class also builds another component.
  */
 internal fun isShuffleButtonEnd(instructions: List<Instruction>, index: Int): Boolean {
@@ -414,7 +414,7 @@ internal fun isShuffleButtonEnd(instructions: List<Instruction>, index: Int): Bo
 }
 
 /**
- * Whether [instruction] is `iput-object v4, v0, Lp/mve0;->d`, the list menu's constructor storing its item
+ * Whether [instruction] is `iput-object v4, v0, Lp/wfg0;->d`, the list menu's constructor storing its item
  * providers, which M1 replaces in v4 first.
  */
 internal fun isItemProvidersStore(instruction: Instruction?): Boolean =
@@ -423,11 +423,11 @@ internal fun isItemProvidersStore(instruction: Instruction?): Boolean =
 
 /** Whether [instructions] are the whole of P2's getter: `iget-object v0, v0, Provided;->items_`, then `return-object v0`. */
 internal fun isItemsGetter(instructions: List<Instruction>): Boolean =
-    instructions.size == 2 && isHookSite(instructions[0], Opcode.IGET_OBJECT, "$PROVIDED->items_:Lp/r0b0;") &&
+    instructions.size == 2 && isHookSite(instructions[0], Opcode.IGET_OBJECT, "$PROVIDED->items_:Lp/ebc0;") &&
         isHookSite(instructions[1], Opcode.RETURN_OBJECT) &&
         instructions.all { (it as OneRegisterInstruction).registerA == 0 }
 
-/** Whether [instruction] is `new-instance v1, Lp/bjn;`, the menu model that T2 inserts before. */
+/** Whether [instruction] is `new-instance v1, Lp/z7o;`, the menu model that T2 inserts before. */
 internal fun isMenuModel(instruction: Instruction?): Boolean =
     isHookSite(instruction, Opcode.NEW_INSTANCE, MENU_MODEL) && (instruction as OneRegisterInstruction).registerA == 1
 
@@ -447,10 +447,10 @@ internal fun artistRegister(instructions: List<Instruction>, index: Int): Int? {
 }
 
 /**
- * Whether [index] holds T1's place in `Lp/umj1;->e`: `const/4 v4, 0x4`, the default mask that the menu model's
+ * Whether [index] holds T1's place in `Lp/mam1;->e`: `const/4 v4, 0x4`, the default mask that the menu model's
  * constructor takes, which is the last that touches v4. The frozen list is in v1 by then, on both paths to the
- * model, and the model, `new-instance v3, Lp/bjn;`, is six instructions back and built by the next one:
- * `invoke-direct {v3, v0, v1, v4}, Lp/bjn;-><init>(Lp/yfn;Ljava/util/List;I)V`, with the header in v0.
+ * model, and the model, `new-instance v3, Lp/z7o;`, is six instructions back and built by the next one:
+ * `invoke-direct {v3, v0, v1, v4}, Lp/z7o;-><init>(Lp/t4o;Ljava/util/List;I)V`, with the header in v0.
  */
 internal fun isTrackMenuEnd(instructions: List<Instruction>, index: Int): Boolean {
     val model = instructions.getOrNull(index - 6)
@@ -459,7 +459,7 @@ internal fun isTrackMenuEnd(instructions: List<Instruction>, index: Int): Boolea
     return isHookSite(model, Opcode.NEW_INSTANCE, MENU_MODEL) && (model as OneRegisterInstruction).registerA == 3 &&
         isHookSite(mask, Opcode.CONST_4) && (mask as OneRegisterInstruction).registerA == 4 &&
         (mask as NarrowLiteralInstruction).narrowLiteral == 4 &&
-        isHookSite(build, Opcode.INVOKE_DIRECT, "$MENU_MODEL-><init>(Lp/yfn;Ljava/util/List;I)V") &&
+        isHookSite(build, Opcode.INVOKE_DIRECT, "$MENU_MODEL-><init>(Lp/t4o;Ljava/util/List;I)V") &&
         (build as FiveRegisterInstruction).let {
             it.registerCount == 4 && it.registerC == 3 && it.registerD == 0 && it.registerE == 1 && it.registerF == 4
         }

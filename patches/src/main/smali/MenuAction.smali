@@ -1,8 +1,8 @@
 .class public final Lapp/spicetify/extension/spotify/extensions/nativebridge/MenuAction;
 .super Ljava/lang/Object;
-.implements Lp/sn50;
+.implements Lp/at60;
 
-# The click of one Spicetify item in Spotify's track, artist or playlist menu. Lp/xgn; keeps its action as
+# The click of one Spicetify item in Spotify's track, artist or playlist menu. Lp/u5o; keeps its action as
 # a Kotlin Function2, which the menu calls with an event and a logging context that this ignores.
 
 .field private final id:Ljava/lang/String;
@@ -19,7 +19,7 @@
     return-void
 .end method
 
-# Returns null, not Kotlin's Unit (Lp/zel1;->a in this build): every caller of Lp/xgn;->d drops
+# Returns null, not Kotlin's Unit (Lp/zel1;->a in this build): every caller of Lp/u5o;->d drops
 # the result, the menu click at Lp/dt;->invokeSuspend index 590 and five others.
 .method public invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     .locals 4

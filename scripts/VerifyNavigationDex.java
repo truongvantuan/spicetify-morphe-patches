@@ -11,8 +11,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 class VerifyNavigationDex {
     static final String SETTINGS = "Lapp/spicetify/extension/spotify/settings/PatchSettings;";
     static final String INSTALLED = "Lapp/spicetify/extension/spotify/settings/InstalledPatches;";
-    static final String CONSUMER = "Lp/l3l0;";
-    static final String FLAG_OWNER = "Lp/jzy0;";
+    static final String CONSUMER = "Lp/djm0;";
+    static final String FLAG_OWNER = "Lp/d111;";
 
     static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);

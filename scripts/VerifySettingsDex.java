@@ -236,7 +236,7 @@ class VerifySettingsDex {
                         startup++;
                         // Server files return early in their track process first; VerifyLibraryDex checks that gate.
                         require(
-                                c.getType().equals("Lp/cve1;")
+                                c.getType().equals("Lp/k8h1;")
                                         && m.getName().equals("onCreate")
                                         && m.getParameterTypes().isEmpty()
                                         && m.getReturnType().equals("V")
@@ -263,7 +263,7 @@ class VerifySettingsDex {
                         // The settings root (v0 after its cast) is kept in v44 and the rows array (v0)
                         // moved to v45, so the pair is a register range.
                         require(
-                                c.getType().equals("Lp/ec2;")
+                                c.getType().equals("Lp/pb2;")
                                         && m.getName().equals("create")
                                         && m.getParameterTypes().isEmpty()
                                         && m.getReturnType().equals("Lp/lba1;")
@@ -275,7 +275,7 @@ class VerifySettingsDex {
                         require(
                                 ref(i).equals(
                                                 BRIDGE
-                                                        + "SettingsBridge;->append(Lp/xir;[Lp/eaa1;)[Lp/eaa1;"),
+                                                        + "SettingsBridge;->append(Lp/w2s;[Lp/kjc1;)[Lp/kjc1;"),
                                 "Append descriptor changed");
                         require(
                                 n >= 1
@@ -290,7 +290,7 @@ class VerifySettingsDex {
                                         && ((OneRegisterInstruction) code.get(n + 1)).getRegisterA() == 0
                                         && code.get(n + 2).getOpcode() == Opcode.INVOKE_STATIC
                                         && ref(code.get(n + 2))
-                                                .equals("Lp/za6;->E0([Ljava/lang/Object;)Ljava/util/List;")
+                                                .equals("Lp/kg6;->E0([Ljava/lang/Object;)Ljava/util/List;")
                                         && code.get(n + 2) instanceof FiveRegisterInstruction rows
                                         && rows.getRegisterCount() == 1
                                         && rows.getRegisterC() == 0,
@@ -308,7 +308,7 @@ class VerifySettingsDex {
                                 saved >= 1
                                         && ((TwoRegisterInstruction) code.get(saved)).getRegisterB() == 0
                                         && code.get(saved - 1).getOpcode() == Opcode.CHECK_CAST
-                                        && ref(code.get(saved - 1)).equals("Lp/xir;")
+                                        && ref(code.get(saved - 1)).equals("Lp/w2s;")
                                         && ((OneRegisterInstruction) code.get(saved - 1)).getRegisterA() == 0,
                                 "The settings root must be saved from v0 right after its cast");
                     }
@@ -328,8 +328,8 @@ class VerifySettingsDex {
                         named(
                                 BRIDGE + "SettingsBridge;",
                                 "append",
-                                List.of("Lp/xir;", "[Lp/eaa1;"),
-                                "[Lp/eaa1;"))) {
+                                List.of("Lp/w2s;", "[Lp/kjc1;"),
+                                "[Lp/kjc1;"))) {
             require(
                     AccessFlags.PUBLIC.isSet(required.getAccessFlags())
                             && AccessFlags.STATIC.isSet(required.getAccessFlags())
@@ -371,7 +371,7 @@ class VerifySettingsDex {
     }
 
     static void verifyAnalytics() {
-        var m = named("Lp/p6o0;", "<init>", List.of("I", "Lp/m0l1;", "B"), "V");
+        var m = named("Lp/z0q0;", "<init>", List.of("I", "Lp/spn1;", "B"), "V");
         var c = code(m);
         var matches = new ArrayList<Integer>();
         for (int n = 0; n < c.size(); n++) {
@@ -410,7 +410,7 @@ class VerifySettingsDex {
         int sink = targetIndex(c, n + 1);
         int firstSink = -1;
         for (int index = n + 3; index < c.size(); index++) {
-            if (ref(c.get(index)).equals("Lp/s0l1;->b:Ljava/lang/String;")) {
+            if (ref(c.get(index)).equals("Lp/ypn1;->b:Ljava/lang/String;")) {
                 firstSink = index;
                 break;
             }
@@ -419,7 +419,7 @@ class VerifySettingsDex {
         require(
                 sink > n + 2
                         && c.get(sink).getOpcode() == Opcode.IPUT_OBJECT
-                        && ref(c.get(sink)).equals("Lp/s0l1;->b:Ljava/lang/String;")
+                        && ref(c.get(sink)).equals("Lp/ypn1;->b:Ljava/lang/String;")
                         && ((TwoRegisterInstruction) c.get(sink)).getRegisterA() == 0
                         && ((TwoRegisterInstruction) c.get(sink)).getRegisterB() == 12,
                 "Settings label must reach original analytics label store");
@@ -464,7 +464,7 @@ class VerifySettingsDex {
             actual.add(signature(m));
         }
         var expected = new TreeSet<String>();
-        for (var m : classes.get("Lp/zkq0;").getMethods()) {
+        for (var m : classes.get("Lp/ygs0;").getMethods()) {
             expected.add(signature(m));
         }
         require(actual.equals(expected), "Navigator methods differ from native interface");

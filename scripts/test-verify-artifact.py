@@ -66,10 +66,10 @@ class ThemeRuleTest(unittest.TestCase):
 
     def test_the_overlayable_declares_exactly_the_role_map(self):
         names = verify.role_map_colors()
-        self.assertEqual(62, len(names))
+        self.assertEqual(61, len(names))
         def overlayable(colors):
             return 'name="SpicetifyTheme" actor=""\n  policies="public"\n' + "".join(f"    color/{name}\n" for name in colors)
-        self.assertEqual(62, self.dump(overlayable(names), verify.verify_overlayable, True))
+        self.assertEqual(61, self.dump(overlayable(names), verify.verify_overlayable, True))
         with self.assertRaisesRegex(AssertionError, r"missing \['gray_7'\]"):
             self.dump(overlayable(names[1:]), verify.verify_overlayable, True)
         with self.assertRaisesRegex(AssertionError, r"extra \['gray_7_50'\]"):

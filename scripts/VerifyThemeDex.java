@@ -12,13 +12,13 @@ class VerifyThemeDex {
     static final String SURFACE = THEME + "ComposeTheme;->surface(J)J";
     static final String SCRIM = THEME + "ComposeTheme;->scrimAlpha(F)F";
     static final String ICON = THEME + "ComposeTheme;->iconTint(J)J";
-    static final String COLOR = "Lp/ddp;->h(J)J";
+    static final String COLOR = "Lp/j1v0;->e(J)J";
     static final String DARK_PALETTE = "Lp/c0z;->a:Lp/pyy;";
     static final String RAW_COLORS = "Lp/hyy;->a:Lp/ebd;";
     /** Each hook's method, as owner->name, and the field its value comes from or goes to. */
     static final Map<String, String> PALETTE_SITES = Map.of("Lp/mhz;->a", DARK_PALETTE, "Lp/ccy;->invoke", DARK_PALETTE);
     static final Map<String, String> PRIMITIVE_SITES = Map.of("Lp/hyy;-><clinit>", RAW_COLORS);
-    static final Map<String, String> SURFACE_SITES = Map.of("Lp/q5d1;-><clinit>", "Lp/q5d1;->a:J", "Lp/ro21;-><clinit>", "Lp/ro21;->b:J");
+    static final Map<String, String> SURFACE_SITES = Map.of("Lp/oxz;-><init>", "Lp/oxz;->c:J");
     static final long STOCK_SURFACE = 0xFF282828L;
     /** The header scrim, whose top and bottom alphas, parameters 1 and 2, pass through scrimAlpha first. */
     static final String SCRIM_SITE = "Lp/gls1;->d";
@@ -121,7 +121,8 @@ class VerifyThemeDex {
                             && color.getRegisterCount() == 2 && color.getRegisterC() == value
                             && is(code.get(i - 1), Opcode.MOVE_RESULT_WIDE, value, null) && range(code.get(i), value, 2)
                             && is(code.get(i + 1), Opcode.MOVE_RESULT_WIDE, value, null)
-                            && is(code.get(i + 2), Opcode.SPUT_WIDE, value, SURFACE_SITES.get(site)), "Malformed surface hook in " + site);
+                            && (code.get(i + 2).getOpcode() == Opcode.SPUT_WIDE || code.get(i + 2).getOpcode() == Opcode.IPUT_WIDE)
+                            && register(code.get(i + 2)) == value && reference(code.get(i + 2)).equals(SURFACE_SITES.get(site)), "Malformed surface hook in " + site);
                 } else if (called.equals(SCRIM)) {
                     require(site.equals(SCRIM_SITE), "Unexpected scrim hook in " + site);
                     scrims.add(i);

@@ -14,7 +14,7 @@ class ThemeResourcesTest {
     fun `the role map covers every role and names each color once`() {
         assertEquals(ROLE_KEYS, roleMap.keys.toList())
         val names = roleMap.values.flatten()
-        assertEquals(62, names.size)
+        assertEquals(61, names.size)
         assertEquals(names.size, names.toSet().size)
     }
 
@@ -74,7 +74,7 @@ class ThemeResourcesTest {
         assertTrue("<item type=\"color\" name=\"gray_10\" />" in xml)
     }
 
-    /** Every mapped color. The alias and the translucent colors carry their 9.2.4.2644 stock values; the rest are opaque. */
+    /** Every mapped color. The alias and the translucent colors carry their 9.2.10.3040 stock values; the rest are opaque. */
     private fun fixture(): String {
         val stock = mapOf(
             "gray_20" to "#FF333333",

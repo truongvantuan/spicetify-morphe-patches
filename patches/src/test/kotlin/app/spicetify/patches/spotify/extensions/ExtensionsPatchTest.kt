@@ -42,8 +42,8 @@ private const val ARTIST_METADATA = "Lcom/spotify/cosmos/util/proto/ArtistMetada
 
 class ExtensionsPatchTest {
     /** Each class the extensions patch changes: H1, T1, T2, A, B, N1, M1 and P1 to P6. */
-    private val changed = setOf("Lp/ggb1;", "Lp/umj1;", "Lp/jz6;", "Lp/xh10;", "Lp/mex;", "Lp/u3u;", "Lp/mve0;",
-        "Lp/w4u;", PROVIDED, "Lp/x820;", "Lp/ne81;", "Lp/rh40;", "Lp/sfu;")
+    private val changed = setOf("Lp/pqd1;", "Lp/mam1;", "Lp/xy6;", "Lp/fn40;", "Lp/orw;", "Lp/zyu;", "Lp/wfg0;",
+        "Lp/onl;", PROVIDED, "Lp/va30;", "Lp/jma1;", "Lp/n2n;", "Lp/qav;")
 
     @Test
     fun `changes no class another patch pins with a digest`() {
@@ -124,7 +124,7 @@ class ExtensionsPatchTest {
         assertNull(shutdownHookIndex(listOf(returnVoid, loadRouter(0), stop(0))))
         // Another register, another field type, another load, another call, another receiver class.
         assertNull(shutdownHookIndex(listOf(loadRouter(0), stop(1))))
-        assertNull(shutdownHookIndex(listOf(field(Opcode.IGET, 0, 5, "Lp/ggb1;", "b", ROUTER), stop(0))))
+        assertNull(shutdownHookIndex(listOf(field(Opcode.IGET, 0, 5, "Lp/pqd1;", "b", ROUTER), stop(0))))
         assertNull(shutdownHookIndex(listOf(loadRouter(0), stop(0, "destroy"))))
         assertNull(shutdownHookIndex(listOf(loadRouter(0), stop(0, owner = "Lp/other;"))))
         assertNull(shutdownHookIndex(listOf(loadRouter(0), stop(0, opcode = Opcode.INVOKE_DIRECT))))
@@ -147,34 +147,34 @@ class ExtensionsPatchTest {
         assertFalse(isCosmosService(classOf(method("<init>", invoke(Opcode.INVOKE_DIRECT), returnVoid))))
         // An abstract method has no body to read.
         val bodyless: MethodImplementation? = null
-        assertFalse(isCosmosService(classOf(ImmutableMethod("Lp/ggb1;", "<init>", emptyList<MethodParameter>(), "V", 0x401,
+        assertFalse(isCosmosService(classOf(ImmutableMethod("Lp/pqd1;", "<init>", emptyList<MethodParameter>(), "V", 0x401,
             emptySet<DexAnnotation>(), emptySet<HiddenApiRestriction>(), bodyless))))
     }
 
     @Test
     fun `accepts the menu model that T2 inserts before and finds the artist it reads`() {
-        assertEquals(35, artistRegister(listOf(type(Opcode.NEW_INSTANCE, 1, "Lp/bjn;"), readArtist(35)), 0))
-        assertEquals(35, artistRegister(listOf(returnVoid, type(Opcode.NEW_INSTANCE, 1, "Lp/bjn;"), readArtist(35)), 1))
-        assertTrue(isMenuModel(type(Opcode.NEW_INSTANCE, 1, "Lp/bjn;")))
+        assertEquals(35, artistRegister(listOf(type(Opcode.NEW_INSTANCE, 1, "Lp/z7o;"), readArtist(35)), 0))
+        assertEquals(35, artistRegister(listOf(returnVoid, type(Opcode.NEW_INSTANCE, 1, "Lp/z7o;"), readArtist(35)), 1))
+        assertTrue(isMenuModel(type(Opcode.NEW_INSTANCE, 1, "Lp/z7o;")))
     }
 
     @Test
     fun `refuses any other instruction at T2`() {
-        val model = type(Opcode.NEW_INSTANCE, 1, "Lp/bjn;")
+        val model = type(Opcode.NEW_INSTANCE, 1, "Lp/z7o;")
         assertNull(artistRegister(listOf(model, readArtist(35)), 1))
         assertNull(artistRegister(listOf(model), 0))
-        assertNull(artistRegister(listOf(type(Opcode.NEW_INSTANCE, 2, "Lp/bjn;"), readArtist(35)), 0))
+        assertNull(artistRegister(listOf(type(Opcode.NEW_INSTANCE, 2, "Lp/z7o;"), readArtist(35)), 0))
         assertNull(artistRegister(listOf(type(Opcode.NEW_INSTANCE, 1, "Lp/other;"), readArtist(35)), 0))
-        assertNull(artistRegister(listOf(type(Opcode.CONST_CLASS, 1, "Lp/bjn;"), readArtist(35)), 0))
+        assertNull(artistRegister(listOf(type(Opcode.CONST_CLASS, 1, "Lp/z7o;"), readArtist(35)), 0))
         assertNull(artistRegister(listOf(model, returnVoid), 0))
         assertNull(artistRegister(listOf(model, readArtist(35, owner = "Lp/other;")), 0))
         assertNull(artistRegister(listOf(model, readArtist(35, result = "Ljava/lang/String;")), 0))
         assertNull(artistRegister(listOf(model, readArtist(35, opcode = Opcode.INVOKE_STATIC_RANGE)), 0))
         assertNull(artistRegister(listOf(model, readArtist(35, count = 2)), 0))
         assertFalse(isMenuModel(null))
-        assertFalse(isMenuModel(type(Opcode.NEW_INSTANCE, 2, "Lp/bjn;")))
+        assertFalse(isMenuModel(type(Opcode.NEW_INSTANCE, 2, "Lp/z7o;")))
         assertFalse(isMenuModel(type(Opcode.NEW_INSTANCE, 1, "Lp/other;")))
-        assertFalse(isMenuModel(type(Opcode.CONST_CLASS, 1, "Lp/bjn;")))
+        assertFalse(isMenuModel(type(Opcode.CONST_CLASS, 1, "Lp/z7o;")))
         assertFalse(isMenuModel(returnVoid))
     }
 
@@ -193,9 +193,9 @@ class ExtensionsPatchTest {
         assertFalse(isTrackMenuEnd(end, 0))
         assertFalse(isTrackMenuEnd(end.take(7), 6))
         // The model, the mask and the constructor call each have to match.
-        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.NEW_INSTANCE, 2, "Lp/bjn;")), 6))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.NEW_INSTANCE, 2, "Lp/z7o;")), 6))
         assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.NEW_INSTANCE, 3, "Lp/other;")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.CONST_CLASS, 3, "Lp/bjn;")), 6))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.CONST_CLASS, 3, "Lp/z7o;")), 6))
         assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 5, 4)), 6))
         assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 4, 3)), 6))
         assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11x(Opcode.MOVE_RESULT, 4)), 6))
@@ -221,8 +221,8 @@ class ExtensionsPatchTest {
         assertEquals(6, parameterRegister(10, listOf("J", "I", "Ljava/lang/String;"), 0))
     }
 
-    /** `iget-object v[register], v5, Lp/ggb1;->b:NativeRouter`, the first thing shutdown does. */
-    private fun loadRouter(register: Int) = field(Opcode.IGET_OBJECT, register, 5, "Lp/ggb1;", "b", ROUTER)
+    /** `iget-object v[register], v5, Lp/pqd1;->b:NativeRouter`, the first thing shutdown does. */
+    private fun loadRouter(register: Int) = field(Opcode.IGET_OBJECT, register, 5, "Lp/pqd1;", "b", ROUTER)
 
     /** `invoke-virtual {v[receiver]}, NativeRouter;->[name]()V`, the first thing shutdown does to the router. */
     private fun stop(receiver: Int, name: String = "deinitializeScheduling", owner: String = ROUTER,
@@ -236,29 +236,29 @@ class ExtensionsPatchTest {
 
     /** The tail of umj1.e up to T1's place: the model, its three arguments, the header, the header's result, the mask, the build. */
     private fun trackMenuEnd(
-        model: Instruction = type(Opcode.NEW_INSTANCE, 3, "Lp/bjn;"),
+        model: Instruction = type(Opcode.NEW_INSTANCE, 3, "Lp/z7o;"),
         mask: Instruction = ImmutableInstruction11n(Opcode.CONST_4, 4, 4),
         build: Instruction = buildModel(3, 0, 1, 4),
     ): List<Instruction> = listOf(model, ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 4, 51),
         ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 5, 53), ImmutableInstruction22x(Opcode.MOVE_FROM16, 6, 69),
         ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 5, 0, 2, 4, 5, 6,
-            ImmutableMethodReference("Lp/umj1;", "f", listOf("Lp/a;", "Lp/b;", "Lp/c;", "Z"), "Lp/yfn;")),
+            ImmutableMethodReference("Lp/mam1;", "f", listOf("Lp/a;", "Lp/b;", "Lp/c;", "Z"), "Lp/t4o;")),
         ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0), mask, build)
 
-    /** `invoke-direct {v[model], v[header], v[list], v[flags]}, Lp/bjn;-><init>(Lp/yfn;List;I)V`. */
+    /** `invoke-direct {v[model], v[header], v[list], v[flags]}, Lp/z7o;-><init>(Lp/t4o;List;I)V`. */
     private fun buildModel(model: Int, header: Int, list: Int, flags: Int, name: String = "<init>",
-        owner: String = "Lp/bjn;", opcode: Opcode = Opcode.INVOKE_DIRECT, count: Int = 4) =
+        owner: String = "Lp/z7o;", opcode: Opcode = Opcode.INVOKE_DIRECT, count: Int = 4) =
         ImmutableInstruction35c(opcode, count, model, header, list, flags, 0,
-            ImmutableMethodReference(owner, name, listOf("Lp/yfn;", LIST, "I"), "V"))
+            ImmutableMethodReference(owner, name, listOf("Lp/t4o;", LIST, "I"), "V"))
 
     private fun method(name: String, vararg code: Instruction): ImmutableMethod {
         val body: List<Instruction> = code.toList()
         val implementation: MethodImplementation = ImmutableMethodImplementation(4, body, emptyList(), emptyList())
-        return ImmutableMethod("Lp/ggb1;", name, emptyList<MethodParameter>(), "V", 0x10001, emptySet<DexAnnotation>(),
+        return ImmutableMethod("Lp/pqd1;", name, emptyList<MethodParameter>(), "V", 0x10001, emptySet<DexAnnotation>(),
             emptySet<HiddenApiRestriction>(), implementation)
     }
 
-    private fun classOf(vararg methods: ImmutableMethod) = ImmutableClassDef("Lp/ggb1;", 1, OBJECT, emptyList<String>(),
+    private fun classOf(vararg methods: ImmutableMethod) = ImmutableClassDef("Lp/pqd1;", 1, OBJECT, emptyList<String>(),
         null, emptySet<DexAnnotation>(), emptyList<DexField>(), methods.toList())
 
     @Test
@@ -314,9 +314,9 @@ class ExtensionsPatchTest {
         assertFalse(isShuffleButtonEnd(end, 2))
         assertFalse(isShuffleButtonEnd(listOf(storeButton(3, 4), returnVoid), 1))
         assertFalse(isShuffleButtonEnd(listOf(storeButton(2, 5), returnVoid), 1))
-        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IPUT_OBJECT, 2, 4, "Lp/u3u;", "i", OBJECT), returnVoid), 1))
-        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IPUT_OBJECT, 2, 4, "Lp/u3u;", "t", BUTTON), returnVoid), 1)) // typed as before 9.2.4
-        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IGET_OBJECT, 2, 4, "Lp/u3u;", "t", OBJECT), returnVoid), 1))
+        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IPUT_OBJECT, 2, 4, "Lp/zyu;", "i", OBJECT), returnVoid), 1))
+        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IPUT_OBJECT, 2, 4, "Lp/zyu;", "t", BUTTON), returnVoid), 1)) // typed as before 9.2.4
+        assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IGET_OBJECT, 2, 4, "Lp/zyu;", "t", OBJECT), returnVoid), 1))
         assertFalse(isShuffleButtonEnd(listOf(field(Opcode.IPUT_OBJECT, 2, 4, "Lp/other;", "t", OBJECT), returnVoid), 1))
         assertFalse(isShuffleButtonEnd(listOf(storeButton(2, 4), returnObject(2)), 1))
     }
@@ -331,21 +331,21 @@ class ExtensionsPatchTest {
         assertFalse(isItemProvidersStore(null))
         assertFalse(isItemProvidersStore(storeProviders(3, 0)))
         assertFalse(isItemProvidersStore(storeProviders(4, 1)))
-        assertFalse(isItemProvidersStore(field(Opcode.IPUT_OBJECT, 4, 0, "Lp/mve0;", "c", LIST)))
-        assertFalse(isItemProvidersStore(field(Opcode.IGET_OBJECT, 4, 0, "Lp/mve0;", "d", LIST)))
+        assertFalse(isItemProvidersStore(field(Opcode.IPUT_OBJECT, 4, 0, "Lp/wfg0;", "c", LIST)))
+        assertFalse(isItemProvidersStore(field(Opcode.IGET_OBJECT, 4, 0, "Lp/wfg0;", "d", LIST)))
         assertFalse(isItemProvidersStore(returnVoid))
     }
 
-    /** `iput-object v[value], v[instance], Lp/mve0;->d`, the list menu's constructor storing its item providers. */
-    private fun storeProviders(value: Int, instance: Int) = field(Opcode.IPUT_OBJECT, value, instance, "Lp/mve0;", "d", LIST)
+    /** `iput-object v[value], v[instance], Lp/wfg0;->d`, the list menu's constructor storing its item providers. */
+    private fun storeProviders(value: Int, instance: Int) = field(Opcode.IPUT_OBJECT, value, instance, "Lp/wfg0;", "d", LIST)
 
-    /** `iput-object v[value], v[instance], Lp/u3u;->t`, the shuffle button's constructor storing its button. */
-    private fun storeButton(value: Int, instance: Int) = field(Opcode.IPUT_OBJECT, value, instance, "Lp/u3u;", "t", OBJECT)
+    /** `iput-object v[value], v[instance], Lp/zyu;->t`, the shuffle button's constructor storing its button. */
+    private fun storeButton(value: Int, instance: Int) = field(Opcode.IPUT_OBJECT, value, instance, "Lp/zyu;", "t", OBJECT)
 
     private fun field(opcode: Opcode, value: Int, instance: Int, owner: String, name: String, type: String) =
         ImmutableInstruction22c(opcode, value, instance, ImmutableFieldReference(owner, name, type))
 
-    /** `move-result-object v[register]`, which takes `Lp/x820;->a`'s chips in Home's feed mapping. */
+    /** `move-result-object v[register]`, which takes `Lp/va30;->a`'s chips in Home's feed mapping. */
     private fun chips(register: Int) = ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, register)
 
     /** `new-instance v[register], ArrayList`, the copy of the chips that follows. */
@@ -353,21 +353,21 @@ class ExtensionsPatchTest {
 
     private fun returnObject(register: Int) = ImmutableInstruction11x(Opcode.RETURN_OBJECT, register)
 
-    /** `invoke-virtual {v[loop], v[event]}, Lp/po50;->[name]`, which sends a chip tap's event to Home's loop. */
+    /** `invoke-virtual {v[loop], v[event]}, Lp/flt;->[name]`, which sends a chip tap's event to Home's loop. */
     private fun sendTap(loop: Int, event: Int, name: String = "invoke", opcode: Opcode = Opcode.INVOKE_VIRTUAL) =
         ImmutableInstruction35c(opcode, 2, loop, event, 0, 0, 0,
-            ImmutableMethodReference("Lp/po50;", name, listOf("Ljava/lang/Object;"), "Ljava/lang/Object;"))
+            ImmutableMethodReference("Lp/flt;", name, listOf("Ljava/lang/Object;"), "Ljava/lang/Object;"))
 
     @Test
     fun `accepts the instruction a Hide podcasts hook expects at its index`() {
         val section = "Lcom/spotify/casita/v1/resolved/Section;"
         val mapSection = ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 3, 4, 0, 0, 0,
-            ImmutableMethodReference("Lp/w4u;", "d", listOf(section), "Lp/tj80;"))
-        assertTrue(isHookSite(mapSection, Opcode.INVOKE_VIRTUAL, "Lp/w4u;->d($section)Lp/tj80;"))
+            ImmutableMethodReference("Lp/onl;", "d", listOf(section), "Lp/tj80;"))
+        assertTrue(isHookSite(mapSection, Opcode.INVOKE_VIRTUAL, "Lp/onl;->d($section)Lp/tj80;"))
         assertTrue(isHookSite(type(Opcode.NEW_INSTANCE, 0, ARRAY_LIST), Opcode.NEW_INSTANCE, ARRAY_LIST))
         assertTrue(isHookSite(ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 0, 44), Opcode.MOVE_OBJECT_FROM16))
-        assertTrue(isHookSite(field(Opcode.IPUT_OBJECT, 1, 0, "Lp/rh40;", "a", ARRAY_LIST),
-            Opcode.IPUT_OBJECT, "Lp/rh40;->a:$ARRAY_LIST"))
+        assertTrue(isHookSite(field(Opcode.IPUT_OBJECT, 1, 0, "Lp/n2n;", "a", ARRAY_LIST),
+            Opcode.IPUT_OBJECT, "Lp/n2n;->a:$ARRAY_LIST"))
     }
 
     @Test
@@ -377,8 +377,8 @@ class ExtensionsPatchTest {
         assertFalse(isHookSite(type(Opcode.NEW_INSTANCE, 0, "Ljava/util/LinkedList;"), Opcode.NEW_INSTANCE, ARRAY_LIST))
         assertFalse(isHookSite(type(Opcode.CONST_CLASS, 0, ARRAY_LIST), Opcode.NEW_INSTANCE, ARRAY_LIST))
         assertFalse(isHookSite(type(Opcode.NEW_INSTANCE, 0, ARRAY_LIST), Opcode.NEW_INSTANCE))
-        assertFalse(isHookSite(field(Opcode.IPUT_OBJECT, 1, 0, "Lp/rh40;", "b", ARRAY_LIST),
-            Opcode.IPUT_OBJECT, "Lp/rh40;->a:$ARRAY_LIST"))
+        assertFalse(isHookSite(field(Opcode.IPUT_OBJECT, 1, 0, "Lp/n2n;", "b", ARRAY_LIST),
+            Opcode.IPUT_OBJECT, "Lp/n2n;->a:$ARRAY_LIST"))
     }
 
     @Test
@@ -394,12 +394,12 @@ class ExtensionsPatchTest {
         assertFalse(isItemsGetter(listOf(items(1), returnObject(1))))
         assertFalse(isItemsGetter(listOf(items(0), returnObject(1))))
         assertFalse(isItemsGetter(listOf(items(0), ImmutableInstruction11x(Opcode.THROW, 0))))
-        assertFalse(isItemsGetter(listOf(field(Opcode.IGET_OBJECT, 0, 0, PROVIDED, "other_", "Lp/r0b0;"), returnObject(0))))
+        assertFalse(isItemsGetter(listOf(field(Opcode.IGET_OBJECT, 0, 0, PROVIDED, "other_", "Lp/ebc0;"), returnObject(0))))
         assertFalse(isItemsGetter(listOf(field(Opcode.IGET_OBJECT, 0, 0, PROVIDED, "items_", "Lp/ih40;"), returnObject(0))))
     }
 
     /** `iget-object v[register], v0, Provided;->items_`, v0 being `this` as well in the one-register getter. */
-    private fun items(register: Int) = field(Opcode.IGET_OBJECT, register, 0, PROVIDED, "items_", "Lp/r0b0;")
+    private fun items(register: Int) = field(Opcode.IGET_OBJECT, register, 0, PROVIDED, "items_", "Lp/ebc0;")
 
     private fun type(opcode: Opcode, register: Int, type: String) =
         ImmutableInstruction21c(opcode, register, ImmutableTypeReference(type))

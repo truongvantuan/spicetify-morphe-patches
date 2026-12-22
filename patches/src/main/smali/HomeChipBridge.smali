@@ -2,8 +2,8 @@
 .super Ljava/lang/Object;
 
 # Hooks A and B for Play a random song's pill in Home's filter row.
-# A hands over the chips (Lp/fg30;) that the server's feeds became, right after Lp/x820;->a rewrote
-# them, and B offers each chip tap before its Lp/mo10; reaches Home's loop. HomeChips decides both;
+# A hands over the chips (Lp/qj40;) that the server's feeds became, right after Lp/va30;->a rewrote
+# them, and B offers each chip tap before its Lp/hcb0; reaches Home's loop. HomeChips decides both;
 # this only builds Spotify's chip.
 
 # Hook A: the chips with the pill where HomeChips.chips puts it, or the same list if that fails.
@@ -23,8 +23,8 @@
     const/4 v7, 0x0
     const/4 v8, 0x0
     const/4 v9, 0x0
-    new-instance v0, Lp/fg30;
-    invoke-direct/range {v0 .. v9}, Lp/fg30;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lp/eg30;Ljava/lang/String;Lp/dg30;ZZ)V
+    new-instance v0, Lp/qj40;
+    invoke-direct/range {v0 .. v9}, Lp/qj40;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lp/pj40;Ljava/lang/String;Lp/efe1;ZZ)V
     invoke-static {p0, v0}, Lapp/spicetify/extension/spotify/extensions/HomeChips;->chips(Ljava/util/List;Ljava/lang/Object;)Ljava/util/List;
     move-result-object v0
     return-object v0

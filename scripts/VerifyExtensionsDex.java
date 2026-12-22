@@ -30,11 +30,11 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 class VerifyExtensionsDex {
     static final String EXTENSIONS = "Lapp/spicetify/extension/spotify/extensions/";
     static final String BRIDGE = EXTENSIONS + "PlayerBridge;";
-    static final String SERVICE = "Lp/ggb1;";
+    static final String SERVICE = "Lp/pqd1;";
     static final String NATIVE_ROUTER = "Lcom/spotify/cosmos/cosmosimpl/NativeRouter;";
-    static final String TRACK_MENU = "Lp/umj1;";
-    static final String ARTIST_MENU = "Lp/jz6;";
-    static final String MENU_MODEL = "Lp/bjn;";
+    static final String TRACK_MENU = "Lp/mam1;";
+    static final String ARTIST_MENU = "Lp/xy6;";
+    static final String MENU_MODEL = "Lp/z7o;";
     static final String COLLECTION_TRACK = "Lspotify/collection/esperanto/proto/CollectionTrack;";
     static final String COLLECTION_ARTIST = "Lspotify/collection/esperanto/proto/CollectionArtist;";
     static final String ARTIST_METADATA = "Lcom/spotify/cosmos/util/proto/ArtistMetadata;";
@@ -54,19 +54,19 @@ class VerifyExtensionsDex {
 
     static final Map<String, Filter> FILTERS = Map.of(
         "hideHomeSection", new Filter("Ljava/lang/Object;", "Z",
-            "Lp/w4u;->k(Lcom/spotify/casita/v1/resolved/Section;)Lp/tj80;", -1, null),
+            "Lp/onl;->k(Lcom/spotify/casita/v1/resolved/Section;)Lp/tj80;", -1, null),
         "filterHomeItems", new Filter("Ljava/util/List;", "Ljava/util/List;",
             "Lcom/spotify/casita/v1/resolved/Provided;->getItemsList()Ljava/util/List;", 0,
-            "Lcom/spotify/casita/v1/resolved/Provided;->items_:Lp/r0b0;"),
+            "Lcom/spotify/casita/v1/resolved/Provided;->items_:Lp/ebc0;"),
         "filterHomeChips", new Filter("Ljava/util/List;", "Ljava/util/List;",
-            "Lp/x820;->a(Ljava/util/List;)Ljava/util/ArrayList;", -1, null),
+            "Lp/va30;->a(Ljava/util/List;)Ljava/util/ArrayList;", -1, null),
         "hideSearchEntity", new Filter("Ljava/lang/Object;", "Z",
-            "Lp/ne81;->b(Lcom/spotify/searchview/proto/Entity;)Lp/ruz;", -1, null),
+            "Lp/jma1;->b(Lcom/spotify/searchview/proto/Entity;)Lp/ruz;", -1, null),
         "filterSearchChips", new Filter("Ljava/util/ArrayList;", "Ljava/util/ArrayList;",
-            "Lp/rh40;-><init>(Ljava/util/ArrayList;)V", -1, "Ljava/lang/Object;-><init>()V"),
+            "Lp/n2n;-><init>(Ljava/util/ArrayList;)V", -1, "Ljava/lang/Object;-><init>()V"),
         "filterLibraryChips", new Filter("Ljava/util/List;", "Ljava/util/List;",
-            "Lp/sfu;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", 9,
-            "Lp/x1e0;->a(ZZLspotify/your_library/esperanto/proto/YourLibraryResponseHeader;Ljava/util/List;Ljava/util/List;)Ljava/util/List;"));
+            "Lp/qav;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", 9,
+            "Lp/hff0;->a(ZZLspotify/your_library/esperanto/proto/YourLibraryResponseHeader;Ljava/util/List;Ljava/util/List;)Ljava/util/List;"));
 
     static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
@@ -343,20 +343,20 @@ class VerifyExtensionsDex {
     }
 
     /**
-     * A hands Home's chips, which Lp/x820;->a has just rewritten into v4, to the chip bridge and puts its
+     * A hands Home's chips, which Lp/va30;->a has just rewritten into v4, to the chip bridge and puts its
      * answer back in v4, right before Home copies them into the new ArrayList it keeps.
      */
     static void verifyChipsHook(ClassDef owner, Method method, List<Instruction> code, int index) {
-        require(owner.getType().equals("Lp/xh10;") && method.getName().equals("p")
-                && method.getParameterTypes().equals(List.of("Lp/hp50;", "Z", "Lp/gnn;")),
-                "Home chips hook is outside Lp/xh10;->p");
+        require(owner.getType().equals("Lp/fn40;") && method.getName().equals("p")
+                && method.getParameterTypes().equals(List.of("Lp/hp50;", "Z", "Lp/zbo;")),
+                "Home chips hook is outside Lp/fn40;->p");
         require(code.get(index).getOpcode() == Opcode.INVOKE_STATIC
                 && code.get(index) instanceof FiveRegisterInstruction call
                 && call.getRegisterCount() == 1 && call.getRegisterC() == 4,
                 "Home chips hook must pass the chips in v4");
         require(index >= 2 && code.get(index - 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
                 && ((OneRegisterInstruction) code.get(index - 1)).getRegisterA() == 4
-                && calls(code.get(index - 2), "Lp/x820;", "a"),
+                && calls(code.get(index - 2), "Lp/va30;", "a"),
                 "Home chips hook must follow Spotify's rewrite of the chips");
         require(index + 2 < code.size() && code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
                 && ((OneRegisterInstruction) code.get(index + 1)).getRegisterA() == 4
@@ -367,18 +367,18 @@ class VerifyExtensionsDex {
     }
 
     /**
-     * B hands a chip tap's id, v1, to the chip bridge right after Home built the tap's Lp/mo10; from it. A true
-     * answer skips to the case's return-object v11; otherwise the tap goes on to Home's loop, Lp/po50;->invoke.
+     * B hands a chip tap's id, v1, to the chip bridge right after Home built the tap's Lp/hcb0; from it. A true
+     * answer skips to the case's return-object v11; otherwise the tap goes on to Home's loop, Lp/flt;->invoke.
      */
     static void verifyTapHook(ClassDef owner, Method method, List<Instruction> code, int index) {
-        require(owner.getType().equals("Lp/mex;") && method.getName().equals("invoke")
+        require(owner.getType().equals("Lp/orw;") && method.getName().equals("invoke")
                 && method.getParameterTypes().equals(List.of("Ljava/lang/Object;", "Ljava/lang/Object;")),
-                "Home chip tap hook is outside Lp/mex;->invoke");
+                "Home chip tap hook is outside Lp/orw;->invoke");
         require(code.get(index).getOpcode() == Opcode.INVOKE_STATIC
                 && code.get(index) instanceof FiveRegisterInstruction call
                 && call.getRegisterCount() == 1 && call.getRegisterC() == 1,
                 "Home chip tap hook must pass the chip's id in v1");
-        require(index >= 1 && calls(code.get(index - 1), "Lp/mo10;", "<init>")
+        require(index >= 1 && calls(code.get(index - 1), "Lp/hcb0;", "<init>")
                 && code.get(index - 1) instanceof FiveRegisterInstruction event
                 && event.getRegisterCount() == 2 && event.getRegisterD() == 1,
                 "Home chip tap hook must follow the tap's event, built from the chip's id");
@@ -386,7 +386,7 @@ class VerifyExtensionsDex {
                 && ((OneRegisterInstruction) code.get(index + 1)).getRegisterA() == 1
                 && code.get(index + 2).getOpcode() == Opcode.IF_NEZ
                 && ((OneRegisterInstruction) code.get(index + 2)).getRegisterA() == 1
-                && calls(code.get(index + 3), "Lp/po50;", "invoke"),
+                && calls(code.get(index + 3), "Lp/flt;", "invoke"),
                 "Home chip tap hook must branch on its answer right before the tap goes to Home's loop");
         int skip = branchTarget(code, index + 2);
         require(skip >= 0 && code.get(skip).getOpcode() == Opcode.RETURN_OBJECT
@@ -399,9 +399,9 @@ class VerifyExtensionsDex {
      * NowPlayingShuffle right before the constructor returns.
      */
     static void verifyShuffleHook(ClassDef owner, Method method, List<Instruction> code, int index) {
-        require(owner.getType().equals("Lp/u3u;") && method.getName().equals("<init>")
+        require(owner.getType().equals("Lp/zyu;") && method.getName().equals("<init>")
                 && method.getParameterTypes().equals(List.of("Landroid/content/Context;")),
-                "Now Playing shuffle hook is outside Lp/u3u;'s constructor");
+                "Now Playing shuffle hook is outside Lp/zyu;'s constructor");
         require(code.get(index).getOpcode() == Opcode.INVOKE_STATIC
                 && code.get(index) instanceof FiveRegisterInstruction call
                 && call.getRegisterCount() == 1 && call.getRegisterC() == 2,
@@ -409,7 +409,7 @@ class VerifyExtensionsDex {
         require(index >= 1 && code.get(index - 1).getOpcode() == Opcode.IPUT_OBJECT
                 && code.get(index - 1) instanceof TwoRegisterInstruction store
                 && store.getRegisterA() == 2 && store.getRegisterB() == 4
-                && ((ReferenceInstruction) store).getReference().toString().equals("Lp/u3u;->t:Ljava/lang/Object;"),
+                && ((ReferenceInstruction) store).getReference().toString().equals("Lp/zyu;->t:Ljava/lang/Object;"),
                 "Now Playing shuffle hook must follow the store of the button");
         require(index + 1 < code.size() && code.get(index + 1).getOpcode() == Opcode.RETURN_VOID,
                 "Now Playing shuffle hook must sit right before the constructor's return");
@@ -417,13 +417,13 @@ class VerifyExtensionsDex {
 
     /**
      * M1 hands the list menu's item providers, v4, to the playlist menu provider and puts its answer back in v4
-     * right before Lp/mve0;'s constructor stores them in its field d.
+     * right before Lp/wfg0;'s constructor stores them in its field d.
      */
     static void verifyProvidersHook(ClassDef owner, Method method, List<Instruction> code, int index) {
-        require(owner.getType().equals("Lp/mve0;") && method.getName().equals("<init>")
+        require(owner.getType().equals("Lp/wfg0;") && method.getName().equals("<init>")
                 && method.getParameterTypes().equals(
-                    List.of("Lp/tf71;", "Lp/y84;", "Ljava/util/List;", "Ljava/util/List;", "Lp/xu4;")),
-                "Playlist menu hook is outside Lp/mve0;'s constructor");
+                    List.of("Lp/zm91;", "Lp/m0f;", "Ljava/util/List;", "Ljava/util/List;", "Lp/qy4;")),
+                "Playlist menu hook is outside Lp/wfg0;'s constructor");
         require(code.get(index).getOpcode() == Opcode.INVOKE_STATIC
                 && code.get(index) instanceof FiveRegisterInstruction call
                 && call.getRegisterCount() == 1 && call.getRegisterC() == 4,
@@ -433,7 +433,7 @@ class VerifyExtensionsDex {
                 && code.get(index + 2).getOpcode() == Opcode.IPUT_OBJECT
                 && code.get(index + 2) instanceof TwoRegisterInstruction store
                 && store.getRegisterA() == 4 && store.getRegisterB() == 0
-                && ((ReferenceInstruction) store).getReference().toString().equals("Lp/mve0;->d:Ljava/util/List;"),
+                && ((ReferenceInstruction) store).getReference().toString().equals("Lp/wfg0;->d:Ljava/util/List;"),
                 "Playlist menu hook's providers must be the ones the menu stores");
     }
 
@@ -456,7 +456,7 @@ class VerifyExtensionsDex {
      */
     static void verifyBridgeHook(ClassDef owner, Method method, List<Instruction> code, int index) {
         require(owner.getType().equals(SERVICE) && method.getName().equals("<init>")
-                && method.getParameterTypes().equals(List.of("Lp/pao;")),
+                && method.getParameterTypes().equals(List.of("Lp/g0p;")),
                 "Player bridge hook is outside " + SERVICE + "'s constructor");
         require(index >= 1 && calls(code.get(index - 1), NATIVE_ROUTER, "initializeScheduling")
                 && code.get(index - 1).getOpcode() == Opcode.INVOKE_VIRTUAL

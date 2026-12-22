@@ -347,7 +347,7 @@ public final class LibraryRows {
         }
     }
 
-    /** Reflective access to Spotify 9.2.4's Your Library model. */
+    /** Reflective access to Spotify 9.2.10's Your Library model. */
     private static final class Native {
         final Field skip, length, sort, container, filters;
         final Class<?> root, folder, albumFilter, artistFilter, chip;

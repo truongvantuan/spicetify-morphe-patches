@@ -5,7 +5,7 @@ import org.w3c.dom.Element
 import java.util.Properties
 
 /** The Spotify version whose color resources `theme/<version>.properties` lists. */
-internal const val THEME_TARGET_VERSION = "9.2.4.2644"
+internal const val THEME_TARGET_VERSION = "9.2.10.3040"
 
 /** The overlayable the extension's overlay targets. */
 internal const val THEME_OVERLAYABLE = "SpicetifyTheme"

@@ -16,9 +16,9 @@ class VerifyThemeDexTest {
     static final ImmutableMethodReference SURFACE = new ImmutableMethodReference(COMPOSE, "surface", List.of("J"), "J");
     static final ImmutableMethodReference SCRIM = new ImmutableMethodReference(COMPOSE, "scrimAlpha", List.of("F"), "F");
     static final ImmutableMethodReference ICON = new ImmutableMethodReference(COMPOSE, "iconTint", List.of("J"), "J");
-    /** The header scrim's and Encore icon's parameters, as in Spotify 9.2.4.2644, and their register counts there. */
-    static final List<String> SCRIM_PARAMETERS = List.of("Lp/xzo0;", "F", "F", "Lp/sn50;", "Lp/nvk;", "I", "I");
-    static final List<String> ICON_PARAMETERS = List.of("Lp/ldz;", "Lp/zrm;", "Lp/xzo0;", "J", "J", "Z", "Lp/nvk;", "I", "I");
+    /** The header scrim's and Encore icon's parameters, as in Spotify 9.2.10.3040, and their register counts there. */
+    static final List<String> SCRIM_PARAMETERS = List.of("Lp/xzo0;", "F", "F", "Lp/at60;", "Lp/mue;", "I", "I");
+    static final List<String> ICON_PARAMETERS = List.of("Lp/vc00;", "Lp/zrm;", "Lp/xzo0;", "J", "J", "Z", "Lp/mue;", "I", "I");
 
     enum Change {
         NONE, PALETTE_MISSING, PALETTE_REGISTER, PALETTE_CAST, PALETTE_ELSEWHERE, PRIMITIVES_MISSING,
@@ -65,10 +65,10 @@ class VerifyThemeDexTest {
                 new ImmutableInstruction21c(Opcode.SPUT_OBJECT, 0, new ImmutableFieldReference("Lp/hyy;", "a", "Lp/ebd;"))));
         if (hooked && change != Change.PRIMITIVES_MISSING) primitives.add(call(PRIMITIVES, 0, 1));
         classes.add(type("Lp/hyy;", "<clinit>", primitives));
-        classes.add(type("Lp/q5d1;", "<clinit>", surface(hooked, change == Change.SURFACE_VALUE ? 0xFF2A2A2AL : 0xFF282828L, "Lp/q5d1;", "a")));
-        classes.add(type("Lp/ro21;", "<clinit>", surface(hooked && change != Change.SURFACE_MISSING, 0xFF282828L, "Lp/ro21;",
-                change == Change.SURFACE_FIELD ? "a" : "b")));
-        classes.add(method("Lp/gls1;", "d", change == Change.SCRIM_INTEGER ? List.of("Lp/xzo0;", "F", "I", "Lp/sn50;", "Lp/nvk;", "I", "I")
+        classes.add(type("Lp/oxz;", "<init>", surface(hooked && change != Change.SURFACE_MISSING,
+                change == Change.SURFACE_VALUE ? 0xFF2A2A2AL : 0xFF282828L, "Lp/oxz;",
+                change == Change.SURFACE_FIELD ? "d" : "c")));
+        classes.add(method("Lp/gls1;", "d", change == Change.SCRIM_INTEGER ? List.of("Lp/xzo0;", "F", "I", "Lp/at60;", "Lp/mue;", "I", "I")
                 : SCRIM_PARAMETERS, 26, scrim(hooked && change != Change.SCRIM_MISSING && change != Change.SCRIM_ELSEWHERE, change)));
         classes.add(method("Lp/ns5;", "d", ICON_PARAMETERS, 32, icon(hooked && change != Change.ICON_MISSING && change != Change.ICON_ELSEWHERE,
                 change == Change.ICON_ACTIVE_TINT ? 26 : 24, change == Change.ICON_LATE)));
@@ -94,7 +94,7 @@ class VerifyThemeDexTest {
     }
 
     List<Instruction> surface(boolean hooked, long value, String owner, String field) {
-        var color = new ImmutableMethodReference("Lp/ddp;", "h", List.of("J"), "J");
+        var color = new ImmutableMethodReference("Lp/j1v0;", "e", List.of("J"), "J");
         var code = new ArrayList<Instruction>(List.of(
                 new ImmutableInstruction51l(Opcode.CONST_WIDE, 0, value),
                 new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 2, 0, 1, 0, 0, 0, color),

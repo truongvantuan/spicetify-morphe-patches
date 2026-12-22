@@ -41,10 +41,12 @@ import java.util.List;
 /** Snapshot of the native constructors, renderers, navigation, and DI traced for this build. */
 public final class NativeSettingsAbi {
     public static final List<String> TYPES = Arrays.asList(
-        "Lcom/spotify/music/SpotifyApplication;", "Lp/cve1;", "Lp/ec2;", "Lp/xir;", "Lp/lff0;",
-        "Lp/ajp;", "Lp/zkq0;", "Lp/akd0;", "Lp/zq11;", "Lp/c5w;", "Lp/eqr;", "Lp/dpr;",
-        "Lp/ayp;", "Lp/zxp;", "Lp/xxp;", "Lp/yxp;", "Lp/en50;", "Lp/u5d0;",
-        "Lp/y5u1;", "Lp/k6z;", "Lp/g9i0;", "Lp/djo1;", "Lp/eaa1;", "Lp/iwg0;", "Lp/p6o0;"
+        "Lcom/spotify/music/SpotifyApplication;", "Lp/k8h1;", "Lp/pb2;", "Lp/w2s;", "Lp/qua0;",
+        "Lp/fhj0;", "Lp/ygs0;", "Lp/fwe0;", "Lp/pt31;",
+        "Lp/f3x;", "Lp/s2s;", "Lp/a2s;", "Lp/ypq;", "Lp/xpq;",
+        "Lp/vpq;", "Lp/wpq;", "Lp/ms60;", "Lp/nhe0;",
+        "Lp/h120;", "Lp/t500;", "Lp/ayj0;", "Lp/ybr1;",
+        "Lp/kjc1;", "Lp/b8i0;", "Lp/z0q0;"
     );
 
     /**
