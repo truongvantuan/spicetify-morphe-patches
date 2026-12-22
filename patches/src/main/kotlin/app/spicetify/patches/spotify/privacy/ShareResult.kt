@@ -21,7 +21,9 @@ internal fun findShareResultConstructor(classes: List<ClassDef>): Method {
     val response = classes.singleOrNull { it.type == GENERATE_URL_RESPONSE }
         ?: throw PatchException("Spotify sharing response class is missing or ambiguous.")
     val fieldNames = listOf("shareableUrl_", "shareId_", "spotifyUri_", "fullUrl_")
-    val getters = fieldNames.map { fieldName ->
+    // Older builds read the protobuf fields through generated getters named after the proto fields.
+    // Newer builds rename the fields to a, b, c, d and read them directly before the constructor call.
+    val getters: List<MethodReference>? = fieldNames.map { fieldName ->
         response.methods.singleOrNull { method ->
             val code = method.implementation?.instructions?.toList().orEmpty()
             val read = code.firstOrNull() as? TwoRegisterInstruction
@@ -33,33 +35,56 @@ internal fun findShareResultConstructor(classes: List<ClassDef>): Method {
                 read?.registerB == method.implementation!!.registerCount - 1 &&
                 code[1].opcode == Opcode.RETURN_OBJECT &&
                 (code[1] as OneRegisterInstruction).registerA == read.registerA
-        } ?: throw PatchException("Spotify sharing response getter for $fieldName changed.")
-    }
+        }
+    }.let { matches -> if (matches.all { it != null }) matches.filterNotNull() else null }
 
     val candidates = mutableListOf<MethodReference>()
     for (clazz in classes) for (method in clazz.methods) {
         val code = method.implementation?.instructions?.toList() ?: continue
-        for (index in 8 until code.size) {
+        for (index in code.indices) {
             val call = code[index] as? FiveRegisterInstruction ?: continue
             val target = (code[index] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
             if (code[index].opcode != Opcode.INVOKE_DIRECT || call.registerCount != 5 ||
                 target.name != "<init>" || target.returnType != "V" ||
                 target.parameterTypes != List(4) { STRING }) continue
             val arguments = listOf(call.registerD, call.registerE, call.registerF, call.registerG)
-            val receiver = (code[index - 8] as? FiveRegisterInstruction)?.registerC
-            val matches = getters.withIndex().all { (argument, getter) ->
-                val invoke = code[index - 8 + argument * 2]
-                val result = code[index - 7 + argument * 2]
-                val registers = invoke as? FiveRegisterInstruction
-                val reference = (invoke as? ReferenceInstruction)?.reference as? MethodReference
-                invoke.opcode == Opcode.INVOKE_VIRTUAL && registers?.registerCount == 1 &&
-                    registers.registerC == receiver && reference == getter &&
-                    result.opcode == Opcode.MOVE_RESULT_OBJECT &&
-                    (result as OneRegisterInstruction).registerA == arguments[argument] &&
-                    // Earlier results cannot overwrite the response or another argument.
-                    (argument == 3 || arguments[argument] != receiver)
+            if (arguments.toSet().size != 4 || call.registerC in arguments) continue
+            val namedGetters = getters
+            val getterList = namedGetters ?: emptyList()
+            val getterMatch = namedGetters != null && index >= 8 && run {
+                val receiver = (code[index - 8] as? FiveRegisterInstruction)?.registerC
+                getterList.withIndex().all { (argument, getter) ->
+                    val invoke = code[index - 8 + argument * 2]
+                    val result = code[index - 7 + argument * 2]
+                    val registers = invoke as? FiveRegisterInstruction
+                    val reference = (invoke as? ReferenceInstruction)?.reference as? MethodReference
+                    invoke.opcode == Opcode.INVOKE_VIRTUAL && registers?.registerCount == 1 &&
+                        registers.registerC == receiver && reference == getter &&
+                        result.opcode == Opcode.MOVE_RESULT_OBJECT &&
+                        (result as OneRegisterInstruction).registerA == arguments[argument] &&
+                        // Earlier results cannot overwrite the response or another argument.
+                        (argument == 3 || arguments[argument] != receiver)
+                }
             }
-            if (matches && arguments.toSet().size == 4 && call.registerC !in arguments) candidates += target
+            val directMatch = index >= 4 && run {
+                val reads = (0..3).map { argument ->
+                    val instruction = code[index - 4 + argument]
+                    val read = instruction as? TwoRegisterInstruction
+                    val field = (instruction as? ReferenceInstruction)?.reference as? FieldReference
+                    instruction.opcode == Opcode.IGET_OBJECT && field != null &&
+                        field.definingClass == response.type && field.type == STRING &&
+                        read != null && read.registerA == arguments[argument] &&
+                        (argument == 3 || arguments[argument] != read.registerB)
+                }
+                val source = (code[index - 4] as? TwoRegisterInstruction)?.registerB
+                val fields = (0..3).map { argument ->
+                    ((code[index - 4 + argument] as? ReferenceInstruction)?.reference as? FieldReference)?.name
+                }
+                reads.all { it } && (1..3).all { argument ->
+                    (code[index - 4 + argument] as TwoRegisterInstruction).registerB == source
+                } && fields.toSet().size == 4
+            }
+            if (getterMatch || directMatch) candidates += target
         }
     }
     val target = candidates.singleOrNull()

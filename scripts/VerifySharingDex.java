@@ -150,7 +150,8 @@ class VerifySharingDex {
     private static MethodReference findResultConstructor(List<ClassDef> classes) {
         var responses = classes.stream().filter(cls -> cls.getType().equals(RESPONSE)).toList();
         if (responses.size() != 1) throw new AssertionError("Expected one sharing response class");
-        var getters = new ArrayList<Method>();
+        var getters = new ArrayList<MethodReference>();
+        boolean hasNamedGetters = true;
         for (String name : List.of("shareableUrl_", "shareId_", "spotifyUri_", "fullUrl_")) {
             var matches = new ArrayList<Method>();
             for (var method : responses.getFirst().getMethods()) {
@@ -168,13 +169,16 @@ class VerifySharingDex {
                     matches.add(method);
                 }
             }
-            if (matches.size() != 1) throw new AssertionError("Sharing response getter changed: " + name);
+            if (matches.size() != 1) {
+                hasNamedGetters = false;
+                break;
+            }
             getters.add(matches.getFirst());
         }
         var candidates = new ArrayList<MethodReference>();
         for (var cls : classes) for (var method : cls.getMethods()) {
             var code = instructions(method);
-            for (int index = 8; index < code.size(); index++) {
+            for (int index = 0; index < code.size(); index++) {
                 if (code.get(index).getOpcode() != Opcode.INVOKE_DIRECT
                         || !(code.get(index) instanceof FiveRegisterInstruction call) || call.getRegisterCount() != 5
                         || !(code.get(index) instanceof ReferenceInstruction reference)
@@ -182,26 +186,51 @@ class VerifySharingDex {
                         || !target.getName().equals("<init>") || !target.getReturnType().equals("V")
                         || !target.getParameterTypes().equals(List.of(STRING, STRING, STRING, STRING))) continue;
                 int[] arguments = {call.getRegisterD(), call.getRegisterE(), call.getRegisterF(), call.getRegisterG()};
-                if (!(code.get(index - 8) instanceof FiveRegisterInstruction first)) continue;
-                int receiver = first.getRegisterC();
-                var registers = new java.util.HashSet<Integer>();
-                boolean matches = true;
-                for (int argument = 0; argument < 4; argument++) {
-                    var invoke = code.get(index - 8 + argument * 2);
-                    var result = code.get(index - 7 + argument * 2);
-                    if (invoke.getOpcode() != Opcode.INVOKE_VIRTUAL
-                            || !(invoke instanceof FiveRegisterInstruction getter) || getter.getRegisterCount() != 1
-                            || getter.getRegisterC() != receiver || !(invoke instanceof ReferenceInstruction getterReference)
-                            || !getterReference.getReference().equals(getters.get(argument))
-                            || result.getOpcode() != Opcode.MOVE_RESULT_OBJECT
-                            || ((OneRegisterInstruction) result).getRegisterA() != arguments[argument]
-                            || (argument < 3 && arguments[argument] == receiver)
-                            || arguments[argument] == call.getRegisterC() || !registers.add(arguments[argument])) {
-                        matches = false;
-                        break;
+                var argumentSet = new java.util.HashSet<Integer>();
+                for (int argument : arguments) argumentSet.add(argument);
+                if (argumentSet.size() != 4 || argumentSet.contains(call.getRegisterC())) continue;
+                boolean getterMatch = false;
+                if (hasNamedGetters && index >= 8 && code.get(index - 8) instanceof FiveRegisterInstruction first) {
+                    int receiver = first.getRegisterC();
+                    getterMatch = true;
+                    for (int argument = 0; argument < 4; argument++) {
+                        var invoke = code.get(index - 8 + argument * 2);
+                        var result = code.get(index - 7 + argument * 2);
+                        if (invoke.getOpcode() != Opcode.INVOKE_VIRTUAL
+                                || !(invoke instanceof FiveRegisterInstruction getter) || getter.getRegisterCount() != 1
+                                || getter.getRegisterC() != receiver || !(invoke instanceof ReferenceInstruction getterReference)
+                                || !getterReference.getReference().equals(getters.get(argument))
+                                || result.getOpcode() != Opcode.MOVE_RESULT_OBJECT
+                                || ((OneRegisterInstruction) result).getRegisterA() != arguments[argument]
+                                || (argument < 3 && arguments[argument] == receiver)) {
+                            getterMatch = false;
+                            break;
+                        }
                     }
                 }
-                if (matches) candidates.add(target);
+                boolean directMatch = false;
+                if (index >= 4) {
+                    directMatch = true;
+                    int source = -1;
+                    var fields = new java.util.HashSet<String>();
+                    for (int argument = 0; argument < 4; argument++) {
+                        var instruction = code.get(index - 4 + argument);
+                        if (instruction.getOpcode() != Opcode.IGET_OBJECT
+                                || !(instruction instanceof TwoRegisterInstruction read)
+                                || !(instruction instanceof ReferenceInstruction readReference)
+                                || !(readReference.getReference() instanceof FieldReference field)
+                                || !field.getDefiningClass().equals(RESPONSE) || !field.getType().equals(STRING)
+                                || read.getRegisterA() != arguments[argument] || !fields.add(field.getName())
+                                || (argument < 3 && arguments[argument] == read.getRegisterB())) {
+                            directMatch = false;
+                            break;
+                        }
+                        if (argument == 0) source = read.getRegisterB();
+                        else if (read.getRegisterB() != source) directMatch = false;
+                    }
+                    if (source == call.getRegisterC()) directMatch = false;
+                }
+                if (getterMatch || directMatch) candidates.add(target);
             }
         }
         if (candidates.size() != 1) {
