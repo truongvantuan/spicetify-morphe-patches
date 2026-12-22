@@ -1,3 +1,13 @@
+## [1.5.0](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.4.0...v1.5.0) (2026-12-22)
+
+### ✨ New Features
+
+* give the extensions that are on their own settings page ([a4741a4](https://github.com/truongvantuan/spicetify-morphe-patches/commit/a4741a4f71a01f35c1b99d6a29db5ed12269d05e))
+
+### 🚀 Updated App Support
+
+* support Spotify 9.2.10.3040 and mitigate issue [#45](https://github.com/truongvantuan/spicetify-morphe-patches/issues/45) ([8142833](https://github.com/truongvantuan/spicetify-morphe-patches/commit/814283355c7833e745383e7b571effc12a2fa171))
+
 ## [1.4.0](https://github.com/spicetify/morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-07)
 
 ### 🐛 Bug Fixes
