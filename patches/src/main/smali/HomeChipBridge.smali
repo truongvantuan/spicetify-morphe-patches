@@ -8,10 +8,10 @@
 
 # Hook A: the chips with the pill where HomeChips.chips puts it, or the same list if that fails.
 # fg30 is (a key, b title, c facet, d sub-chips, e highlight scheme, f highlight color, g animation,
-# h custom feed, i create-feed chip). The pill's id is its key and its facet. Home iterates d, so it
-# can't be null. e to g may be, as Lp/out1;->h leaves them for a plain feed, and h and i are false.
+# h custom feed, i create-feed chip, j highlighted). The pill's id is its key and its facet. Home iterates
+# d, so it can't be null. e to g may be null for a plain feed, and h to j are false.
 .method public static chips(Ljava/util/List;)Ljava/util/List;
-    .locals 10
+    .locals 11
     :try_start
     sget-object v1, Lapp/spicetify/extension/spotify/extensions/HomeChips;->PILL_ID:Ljava/lang/String;
     sget-object v2, Lapp/spicetify/extension/spotify/extensions/HomeChips;->PILL_TITLE:Ljava/lang/String;
@@ -23,8 +23,9 @@
     const/4 v7, 0x0
     const/4 v8, 0x0
     const/4 v9, 0x0
+    const/4 v10, 0x0
     new-instance v0, Lp/qj40;
-    invoke-direct/range {v0 .. v9}, Lp/qj40;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lp/pj40;Ljava/lang/String;Lp/efe1;ZZ)V
+    invoke-direct/range {v0 .. v10}, Lp/qj40;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lp/pj40;Ljava/lang/String;Lp/oj40;ZZZ)V
     invoke-static {p0, v0}, Lapp/spicetify/extension/spotify/extensions/HomeChips;->chips(Ljava/util/List;Ljava/lang/Object;)Ljava/util/List;
     move-result-object v0
     return-object v0

@@ -306,6 +306,42 @@ public class EsperantoTest {
     }
 
     @Test
+    public void playlistContentsAsksForTheListsNameAndItsCapabilities() throws IOException {
+        byte[] request = Esperanto.playlistContents("spotify:playlist:p", 0, 500);
+
+        byte[] policy = nestedBytes(request, 3);
+        byte[] playlist = nestedBytes(policy, 1);
+        assertEquals("the list's name", 1L, varintField(playlist, 3));
+        assertEquals("owned_by_self", 1L, varintField(playlist, 19));
+        assertEquals("base_permission", 1L, varintField(playlist, 41));
+        assertEquals("user_capabilities", 1L, varintField(playlist, 42));
+        assertEquals("unranged_length", 1L, varintField(playlist, 49));
+    }
+
+    @Test
+    public void parsePlaylistGetReadsTheUsersAddCapability() throws IOException {
+        Wire.Writer status = new Wire.Writer();
+        status.varint(1, 200);
+        Wire.Writer metadata = new Wire.Writer();
+        metadata.string(2, "A playlist");
+        Wire.Writer playlist = new Wire.Writer();
+        playlist.message(1, metadata);
+        Wire.Writer capabilities = new Wire.Writer();
+        capabilities.bool(5, true);
+        Wire.Writer data = new Wire.Writer();
+        data.message(2, playlist);
+        data.message(24, capabilities);
+        Wire.Writer response = new Wire.Writer();
+        response.message(1, status);
+        response.message(2, data);
+
+        Esperanto.PlaylistPage page = Esperanto.parsePlaylistGet(response.toByteArray());
+
+        assertEquals("A playlist", page.name);
+        assertEquals(Boolean.TRUE, page.editable);
+    }
+
+    @Test
     public void playlistAddersAsksForTheNameAndWhoAddedEachSongHiddenOnesToo() throws IOException {
         byte[] request = Esperanto.playlistAdders("spotify:playlist:p", 0, 500);
 

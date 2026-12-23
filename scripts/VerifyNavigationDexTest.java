@@ -33,7 +33,7 @@ class VerifyNavigationDexTest {
         List<Instruction> code = new ArrayList<>(List.of(
             new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 4, 0, 0, 0, 0,
                 new ImmutableMethodReference(VerifyNavigationDex.FLAG_OWNER,
-                    change == Change.WRONG_FLAG ? "a" : "b", List.of(), "Z")),
+                    change == Change.WRONG_FLAG ? "a" : "c", List.of(), "Z")),
             new ImmutableInstruction11x(Opcode.MOVE_RESULT, 4)));
         if (change != Change.MISSING_HOOK) {
             code.add(new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE,

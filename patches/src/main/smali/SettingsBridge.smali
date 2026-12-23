@@ -21,35 +21,34 @@
     return-object p1
 
     :construct
-    iget-object v0, p0, Lp/w2s;->a:Ljava/lang/Object;
-    instance-of v1, v0, Lp/qua0;
+    iget-object v0, p0, Lp/w2s;->g:Ljava/lang/Object;
+    instance-of v1, v0, Lp/fuh0;
     if-eqz v1, :invalid
-    check-cast v0, Lp/qua0;
-    iget-byte v1, v0, Lp/qua0;->a:B
-    const/16 v2, 0x19
-    if-ne v1, v2, :invalid
-    iget-object v10, v0, Lp/qua0;->b:Ljava/lang/Object;
+    check-cast v0, Lp/fuh0;
+    iget-byte v1, v0, Lp/fuh0;->a:B
+    if-nez v1, :invalid
+    iget-object v10, v0, Lp/fuh0;->b:Ljava/lang/Object;
     check-cast v10, Landroid/app/Activity;
-    iget-object v0, v0, Lp/qua0;->d:Ljava/lang/Object;
+    iget-object v0, v0, Lp/fuh0;->d:Ljava/lang/Object;
     check-cast v0, Lp/fwe0;
     invoke-interface {v0}, Lp/fwe0;->get()Ljava/lang/Object;
     move-result-object v11
-    instance-of v0, v11, Lp/fhj0;
+    instance-of v0, v11, Lp/naq;
     if-eqz v0, :invalid
-    check-cast v11, Lp/fhj0;
-    iget-byte v0, v11, Lp/fhj0;->a:B
-    const/16 v1, 0x1a
+    check-cast v11, Lp/naq;
+    iget-byte v0, v11, Lp/naq;->a:B
+    const/16 v1, 0x1b
     if-ne v0, v1, :invalid
-    iget-object v0, v11, Lp/fhj0;->c:Ljava/lang/Object;
+    iget-object v0, v11, Lp/naq;->c:Ljava/lang/Object;
     check-cast v0, Lp/ygs0;
-    iget-object v8, v11, Lp/fhj0;->d:Ljava/lang/Object;
-    check-cast v8, Lp/qua0;
+    iget-object v8, v11, Lp/naq;->d:Ljava/lang/Object;
+    check-cast v8, Lp/zhj0;
     new-instance v12, Lapp/spicetify/extension/spotify/settings/nativebridge/Navigator;
     invoke-direct {v12, v10, v0}, Lapp/spicetify/extension/spotify/settings/nativebridge/Navigator;-><init>(Landroid/app/Activity;Lp/ygs0;)V
-    new-instance v9, Lp/fhj0;
-    invoke-direct {v9, v12, v8}, Lp/fhj0;-><init>(Lp/ygs0;Lp/qua0;)V
+    new-instance v9, Lp/naq;
+    invoke-direct {v9, v12, v8}, Lp/naq;-><init>(Lp/ygs0;Lp/zhj0;)V
     new-instance v11, Lapp/spicetify/extension/spotify/settings/nativebridge/RendererProvider;
-    invoke-direct {v11, v9}, Lapp/spicetify/extension/spotify/settings/nativebridge/RendererProvider;-><init>(Lp/fhj0;)V
+    invoke-direct {v11, v9}, Lapp/spicetify/extension/spotify/settings/nativebridge/RendererProvider;-><init>(Lp/naq;)V
 
     new-instance v0, Lp/ayj0;
     const/4 v1, -0x1
@@ -77,7 +76,7 @@
     move-object v2, v0
     new-instance v0, Lp/ypq;
     const-string v1, "spicetify_settings"
-    sget-object v3, Lp/h120;->K0:Lp/h120;
+    sget-object v3, Lp/xoj0;->T0:Lp/xoj0;
     move-object v4, v11
     move-object v5, v12
     invoke-direct/range {v0 .. v5}, Lp/ypq;-><init>(Ljava/lang/String;Lp/xpq;Lp/j4h;Lp/pt31;Lp/wpq;)V

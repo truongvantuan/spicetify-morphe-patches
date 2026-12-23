@@ -184,7 +184,8 @@ private fun storesSurface(code: List<Instruction>, index: Int, field: String): B
     return call.opcode == Opcode.INVOKE_STATIC && (call as ReferenceInstruction).reference.toString() == COLOR &&
         call.registerCount == 2 && call.registerC == register &&
         result.opcode == Opcode.MOVE_RESULT_WIDE && (result as OneRegisterInstruction).registerA == register &&
-        store.opcode == Opcode.SPUT_WIDE && (store as OneRegisterInstruction).registerA == register &&
+        (store.opcode == Opcode.SPUT_WIDE || store.opcode == Opcode.IPUT_WIDE) &&
+        (store as OneRegisterInstruction).registerA == register &&
         (store as ReferenceInstruction).reference.toString() == field
 }
 

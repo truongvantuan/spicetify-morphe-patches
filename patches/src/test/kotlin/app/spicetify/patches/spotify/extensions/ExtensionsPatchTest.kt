@@ -42,7 +42,7 @@ private const val ARTIST_METADATA = "Lcom/spotify/cosmos/util/proto/ArtistMetada
 
 class ExtensionsPatchTest {
     /** Each class the extensions patch changes: H1, T1, T2, A, B, N1, M1 and P1 to P6. */
-    private val changed = setOf("Lp/pqd1;", "Lp/mam1;", "Lp/xy6;", "Lp/fn40;", "Lp/orw;", "Lp/zyu;", "Lp/wfg0;",
+    private val changed = setOf("Lp/pqd1;", "Lp/mam1;", "Lp/xy6;", "Lp/ze50;", "Lp/orw;", "Lp/zyu;", "Lp/wfg0;",
         "Lp/onl;", PROVIDED, "Lp/va30;", "Lp/jma1;", "Lp/n2n;", "Lp/qav;")
 
     @Test
@@ -57,15 +57,34 @@ class ExtensionsPatchTest {
     }
 
     @Test
-    fun `reports each field number that changed`() {
-        val apk = mapOf("A#X" to 1, "A#Y" to 3)
-        assertEquals(listOf("A#Y expected 2, found 3"),
-            fieldNumberMismatches(mapOf("A#X" to 1, "A#Y" to 2), apk::get))
+    fun `reports each field number the schema lacks`() {
+        val schemas = mapOf("A" to setOf(1, 3))
+        assertEquals(listOf("A#Y expected 2, found schema fields [1, 3]"),
+            fieldNumberMismatches(mapOf("A#X" to 1, "A#Y" to 2)) { schemas[it] })
     }
 
     @Test
-    fun `reports a field whose class is missing`() {
+    fun `reports a field whose class schema is missing`() {
         assertEquals(listOf("A#X missing"), fieldNumberMismatches(mapOf("A#X" to 1)) { null })
+    }
+
+    @Test
+    fun `reads field numbers and skips schema extras`() {
+        // flags 0, 2 fields, no oneof, no hasbits, min 1, max 2, 2 entries, no maps, no repeated,
+        // no initialized checks; field 1 message with has-bit 0; field 2 oneof message index 0.
+        val schema = ints(0, 2, 0, 0, 1, 2, 2, 0, 0, 0, 1, 0x1009, 0, 2, 0x003C, 0)
+        assertEquals(setOf(1, 2), decodeProtobufSchemaFieldNumbers(schema))
+        assertNull(decodeProtobufSchemaFieldNumbers(schema.dropLast(1)))
+    }
+
+    private fun ints(vararg values: Int): String = values.joinToString("") { value ->
+        when {
+            value < 0xD800 -> value.toChar().toString()
+            value < 1 shl 26 -> listOf(0xE000 or (value and 0x1FFF), value ushr 13)
+                .joinToString("") { it.toChar().toString() }
+            else -> listOf(0xE000 or (value and 0x1FFF), 0xE000 or ((value ushr 13) and 0x1FFF), value ushr 26)
+                .joinToString("") { it.toChar().toString() }
+        }
     }
 
     @Test
@@ -180,33 +199,33 @@ class ExtensionsPatchTest {
 
     @Test
     fun `accepts the end of the track menu that T1 goes in before`() {
-        assertTrue(isTrackMenuEnd(trackMenuEnd(), 6))
+        assertTrue(isTrackMenuEnd(trackMenuEnd(), 12))
         // The same code later in a method.
-        assertTrue(isTrackMenuEnd(listOf(returnVoid, returnVoid) + trackMenuEnd(), 8))
+        assertTrue(isTrackMenuEnd(listOf(returnVoid, returnVoid) + trackMenuEnd(), 14))
     }
 
     @Test
     fun `refuses any other end of the track menu`() {
         val end = trackMenuEnd()
-        assertFalse(isTrackMenuEnd(end, 5))
-        assertFalse(isTrackMenuEnd(end, 7))
+        assertFalse(isTrackMenuEnd(end, 11))
+        assertFalse(isTrackMenuEnd(end, 13))
         assertFalse(isTrackMenuEnd(end, 0))
-        assertFalse(isTrackMenuEnd(end.take(7), 6))
+        assertFalse(isTrackMenuEnd(end.take(13), 12))
         // The model, the mask and the constructor call each have to match.
-        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.NEW_INSTANCE, 2, "Lp/z7o;")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.NEW_INSTANCE, 3, "Lp/other;")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(model = type(Opcode.CONST_CLASS, 3, "Lp/z7o;")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 5, 4)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 4, 3)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11x(Opcode.MOVE_RESULT, 4)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 1, 5)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 2, 4)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 1, 0, 4)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(2, 0, 1, 4)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 1, 4, name = "<clinit>")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 1, 4, owner = "Lp/other;")), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 1, 4, opcode = Opcode.INVOKE_STATIC)), 6))
-        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(3, 0, 1, 4, count = 3)), 6))
+        assertFalse(isTrackMenuEnd(listOf(type(Opcode.NEW_INSTANCE, 2, "Lp/z7o;")) + end.drop(1), 12))
+        assertFalse(isTrackMenuEnd(listOf(type(Opcode.NEW_INSTANCE, 1, "Lp/other;")) + end.drop(1), 12))
+        assertFalse(isTrackMenuEnd(listOf(type(Opcode.CONST_CLASS, 1, "Lp/z7o;")) + end.drop(1), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 2, 4)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11n(Opcode.CONST_4, 3, 3)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(mask = ImmutableInstruction11x(Opcode.MOVE_RESULT, 3)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(2, 2, 0, 3)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 0, 2, 3)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 1, 3)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 3, 0)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 0, 3, name = "<clinit>")), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 0, 3, owner = "Lp/other;")), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 0, 3, opcode = Opcode.INVOKE_STATIC)), 12))
+        assertFalse(isTrackMenuEnd(trackMenuEnd(build = buildModel(1, 2, 0, 3, count = 3)), 12))
     }
 
     @Test
@@ -234,16 +253,15 @@ class ExtensionsPatchTest {
         opcode: Opcode = Opcode.INVOKE_VIRTUAL_RANGE, count: Int = 1) =
         ImmutableInstruction3rc(opcode, start, count, ImmutableMethodReference(owner, "q", emptyList(), result))
 
-    /** The tail of umj1.e up to T1's place: the model, its three arguments, the header, the header's result, the mask, the build. */
+    /** The tail of mam1.g up to T1's place: the model, its padding, the header, its result, the mask, the build. */
     private fun trackMenuEnd(
-        model: Instruction = type(Opcode.NEW_INSTANCE, 3, "Lp/z7o;"),
-        mask: Instruction = ImmutableInstruction11n(Opcode.CONST_4, 4, 4),
-        build: Instruction = buildModel(3, 0, 1, 4),
-    ): List<Instruction> = listOf(model, ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 4, 51),
-        ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 5, 53), ImmutableInstruction22x(Opcode.MOVE_FROM16, 6, 69),
+        model: Instruction = type(Opcode.NEW_INSTANCE, 1, "Lp/z7o;"),
+        mask: Instruction = ImmutableInstruction11n(Opcode.CONST_4, 3, 4),
+        build: Instruction = buildModel(1, 2, 0, 3),
+    ): List<Instruction> = listOf(model) + List(9) { ImmutableInstruction10x(Opcode.NOP) } + listOf(
         ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 5, 0, 2, 4, 5, 6,
-            ImmutableMethodReference("Lp/mam1;", "f", listOf("Lp/a;", "Lp/b;", "Lp/c;", "Z"), "Lp/t4o;")),
-        ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0), mask, build)
+            ImmutableMethodReference("Lp/mam1;", "h", listOf("Lp/a;", "Lp/b;", "Lp/c;", "Z"), "Lp/t4o;")),
+        ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 2), mask, build)
 
     /** `invoke-direct {v[model], v[header], v[list], v[flags]}, Lp/z7o;-><init>(Lp/t4o;List;I)V`. */
     private fun buildModel(model: Int, header: Int, list: Int, flags: Int, name: String = "<init>",
@@ -263,43 +281,46 @@ class ExtensionsPatchTest {
 
     @Test
     fun `accepts the copy of Home's chips that A goes in before`() {
-        assertTrue(isChipsCopy(listOf(chips(4), copy(5)), 1))
+        assertTrue(isChipsCopy(listOf(chips(5), copy(7)), 1))
     }
 
     @Test
     fun `refuses any other place for A`() {
-        val site = listOf(chips(4), copy(5))
+        val site = listOf(chips(5), copy(7))
         assertFalse(isChipsCopy(site, 0))
         assertFalse(isChipsCopy(site, 2))
-        assertFalse(isChipsCopy(listOf(chips(0), copy(5)), 1))
-        assertFalse(isChipsCopy(listOf(chips(1), copy(2)), 1)) // where the chips were before 9.2.4
-        assertFalse(isChipsCopy(listOf(ImmutableInstruction11x(Opcode.MOVE_RESULT, 4), copy(5)), 1))
-        assertFalse(isChipsCopy(listOf(chips(4), copy(4)), 1))
-        assertFalse(isChipsCopy(listOf(chips(4), type(Opcode.NEW_INSTANCE, 5, "Ljava/util/LinkedList;")), 1))
-        assertFalse(isChipsCopy(listOf(chips(4), type(Opcode.CONST_CLASS, 5, ARRAY_LIST)), 1))
+        assertFalse(isChipsCopy(listOf(chips(0), copy(7)), 1))
+        assertFalse(isChipsCopy(listOf(chips(4), copy(5)), 1)) // where the chips were before 9.2.10
+        assertFalse(isChipsCopy(listOf(ImmutableInstruction11x(Opcode.MOVE_RESULT, 5), copy(7)), 1))
+        assertFalse(isChipsCopy(listOf(chips(5), copy(5)), 1))
+        assertFalse(isChipsCopy(listOf(chips(5), type(Opcode.NEW_INSTANCE, 7, "Ljava/util/LinkedList;")), 1))
+        assertFalse(isChipsCopy(listOf(chips(5), type(Opcode.CONST_CLASS, 7, ARRAY_LIST)), 1))
     }
 
     @Test
     fun `accepts the send of a chip tap that B goes in before, and the return B skips to`() {
-        assertTrue(isChipTapSend(listOf(sendTap(3, 0), returnObject(11)), 0, 1))
+        assertTrue(isChipTapSend(listOf(lp20Event(), sendTap(3, 0)), 1))
+        assertTrue(isChipTapReturn(listOf(ImmutableInstruction11n(Opcode.CONST_4, 9, 0), returnObject(9)), 0))
     }
 
     @Test
     fun `refuses any other place for B`() {
-        val site = listOf(sendTap(3, 0), returnObject(11))
-        assertFalse(isChipTapSend(site, 1, 1))
-        assertFalse(isChipTapSend(site, 0, 0))
-        assertFalse(isChipTapSend(site, 0, 2))
-        assertFalse(isChipTapSend(listOf(sendTap(0, 3), returnObject(11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(1, 0), returnObject(11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 1), returnObject(11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 2), returnObject(11)), 0, 1)) // where the event was before 9.2.4
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0, "b"), returnObject(11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0, opcode = Opcode.INVOKE_INTERFACE), returnObject(11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0), returnObject(13)), 0, 1)) // where Unit was before 9.2.4
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0), returnObject(12)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0), ImmutableInstruction11x(Opcode.THROW, 11)), 0, 1))
-        assertFalse(isChipTapSend(listOf(sendTap(3, 0), returnVoid), 0, 1))
+        val site = listOf(lp20Event(), sendTap(3, 0))
+        assertFalse(isChipTapSend(site, 0))
+        assertFalse(isChipTapSend(site, 2))
+        assertFalse(isChipTapSend(listOf(lp20Event(eventRegister = 1), sendTap(3, 0)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(idRegister = 2), sendTap(3, 0)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(type = "Lp/other;"), sendTap(3, 0)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(0, 3)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(1, 0)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(3, 1)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(3, 0, "b")), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(3, 0, opcode = Opcode.INVOKE_INTERFACE)), 1))
+        assertFalse(isChipTapSend(listOf(lp20Event(), sendTap(3, 0, owner = "Lp/other;")), 1))
+        assertFalse(isChipTapReturn(listOf(ImmutableInstruction11n(Opcode.CONST_4, 8, 0), returnObject(9)), 0))
+        assertFalse(isChipTapReturn(listOf(ImmutableInstruction11n(Opcode.CONST_4, 9, 1), returnObject(9)), 0))
+        assertFalse(isChipTapReturn(listOf(ImmutableInstruction11n(Opcode.CONST_4, 9, 0), returnObject(8)), 0))
+        assertFalse(isChipTapReturn(listOf(ImmutableInstruction11n(Opcode.CONST_4, 9, 0)), 0))
     }
 
     @Test
@@ -353,10 +374,16 @@ class ExtensionsPatchTest {
 
     private fun returnObject(register: Int) = ImmutableInstruction11x(Opcode.RETURN_OBJECT, register)
 
-    /** `invoke-virtual {v[loop], v[event]}, Lp/flt;->[name]`, which sends a chip tap's event to Home's loop. */
-    private fun sendTap(loop: Int, event: Int, name: String = "invoke", opcode: Opcode = Opcode.INVOKE_VIRTUAL) =
+    /** `new-instance v0, Lp/lp20; invoke-direct {v0, v1, v2, v3}, Lp/lp20;-><init>(String,f3c0,I)V`. */
+    private fun lp20Event(eventRegister: Int = 0, idRegister: Int = 1, type: String = "Lp/lp20;"): Instruction =
+        ImmutableInstruction35c(Opcode.INVOKE_DIRECT, 4, eventRegister, idRegister, 2, 3, 0,
+            ImmutableMethodReference(type, "<init>", listOf("Ljava/lang/String;", "Lp/f3c0;", "I"), "V"))
+
+    /** `invoke-virtual {v[loop], v[event]}, Lp/zt60;->[name]`, which sends a chip tap's event to Home's loop. */
+    private fun sendTap(loop: Int, event: Int, name: String = "invoke", opcode: Opcode = Opcode.INVOKE_VIRTUAL,
+        owner: String = "Lp/zt60;") =
         ImmutableInstruction35c(opcode, 2, loop, event, 0, 0, 0,
-            ImmutableMethodReference("Lp/flt;", name, listOf("Ljava/lang/Object;"), "Ljava/lang/Object;"))
+            ImmutableMethodReference(owner, name, listOf("Ljava/lang/Object;"), "Ljava/lang/Object;"))
 
     @Test
     fun `accepts the instruction a Hide podcasts hook expects at its index`() {
@@ -380,26 +407,6 @@ class ExtensionsPatchTest {
         assertFalse(isHookSite(field(Opcode.IPUT_OBJECT, 1, 0, "Lp/n2n;", "b", ARRAY_LIST),
             Opcode.IPUT_OBJECT, "Lp/n2n;->a:$ARRAY_LIST"))
     }
-
-    @Test
-    fun `accepts the items getter P2 hooks`() {
-        assertTrue(isItemsGetter(listOf(items(0), returnObject(0))))
-    }
-
-    @Test
-    fun `refuses an items getter of any other shape`() {
-        assertFalse(isItemsGetter(listOf(items(0))))
-        assertFalse(isItemsGetter(listOf(items(0), returnObject(0), returnObject(0))))
-        assertFalse(isItemsGetter(listOf(returnObject(0), items(0))))
-        assertFalse(isItemsGetter(listOf(items(1), returnObject(1))))
-        assertFalse(isItemsGetter(listOf(items(0), returnObject(1))))
-        assertFalse(isItemsGetter(listOf(items(0), ImmutableInstruction11x(Opcode.THROW, 0))))
-        assertFalse(isItemsGetter(listOf(field(Opcode.IGET_OBJECT, 0, 0, PROVIDED, "other_", "Lp/ebc0;"), returnObject(0))))
-        assertFalse(isItemsGetter(listOf(field(Opcode.IGET_OBJECT, 0, 0, PROVIDED, "items_", "Lp/ih40;"), returnObject(0))))
-    }
-
-    /** `iget-object v[register], v0, Provided;->items_`, v0 being `this` as well in the one-register getter. */
-    private fun items(register: Int) = field(Opcode.IGET_OBJECT, register, 0, PROVIDED, "items_", "Lp/ebc0;")
 
     private fun type(opcode: Opcode, register: Int, type: String) =
         ImmutableInstruction21c(opcode, register, ImmutableTypeReference(type))

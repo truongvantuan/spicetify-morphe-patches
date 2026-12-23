@@ -142,10 +142,12 @@ final class ReadHarness {
         if (editable != null) {
             Wire.Writer metadata = new Wire.Writer();
             metadata.string(2, "A playlist");
-            if (editable) metadata.bool(4, true);
             Wire.Writer playlist = new Wire.Writer();
             playlist.message(1, metadata);
             data.message(2, playlist);
+            Wire.Writer capabilities = new Wire.Writer();
+            capabilities.bool(5, editable);
+            data.message(24, capabilities);
         }
         data.varint(4, length);
         Wire.Writer status = new Wire.Writer();

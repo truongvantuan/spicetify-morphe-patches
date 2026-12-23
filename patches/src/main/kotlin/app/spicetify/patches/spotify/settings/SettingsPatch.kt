@@ -34,9 +34,9 @@ internal val settingsPatch = bytecodePatch {
             }
         }
 
-        // The settings root is built by Lp/pb2;->a as one of several lists of rows, each array handed to
-        // Lp/hnw1;->m. Keep the settings root (v0 right after its cast) in v44, free on this path, and pass
-        // it with each array to the bridge, which returns the array with the Spicetify row added.
+        // The settings root is built by Lp/pb2;->a as one of several lists of rows, handed to
+        // Lp/kg6;->Q0. Keep the settings root (v0 right after its cast) in v44, free on this path, and pass
+        // it with the root rows array to the bridge, which returns the array with the Spicetify row added.
         val root = mutableClassDefBy("Lp/pb2;").methods.single { it.name == "a" }
         val rootInstructions = root.implementation!!.instructions
         val capture = rootInstructions.indices.singleOrNull { index ->
@@ -45,24 +45,24 @@ internal val settingsPatch = bytecodePatch {
                 (instruction as ReferenceInstruction).reference.toString() == "Lp/w2s;" &&
                 (instruction as OneRegisterInstruction).registerA == 0
         } ?: throw PatchException("Spotify settings ABI changed: the settings root cast is not in Lp/pb2;->a")
-        val assembles = rootInstructions.indices.filter { index ->
-            val instruction = rootInstructions[index]
-            instruction.opcode == Opcode.INVOKE_STATIC &&
-                (instruction as ReferenceInstruction).reference.toString() ==
-                "Lp/hnw1;->m([Ljava/lang/Object;)Lp/b8;" &&
-                (instruction as FiveRegisterInstruction).registerCount == 1
-        }
-        if (assembles.isEmpty()) {
-            throw PatchException("Spotify settings ABI changed: the root rows are not collected by Lp/hnw1;->m")
-        }
-        for (assemble in assembles.sortedDescending()) {
-            val argument = (rootInstructions[assemble] as FiveRegisterInstruction).registerC
-            root.addInstructions(assemble, """
-                move-object/from16 v45, v$argument
-                invoke-static/range {v44 .. v45}, ${EXTENSION}nativebridge/SettingsBridge;->append(Lp/w2s;[Lp/kjc1;)[Lp/kjc1;
-                move-result-object v$argument
-            """.trimIndent())
-        }
+        val assemble = rootInstructions.indices.singleOrNull { index ->
+            index > capture && rootInstructions[index].let { instruction ->
+                instruction.opcode == Opcode.INVOKE_STATIC &&
+                    (instruction as ReferenceInstruction).reference.toString() ==
+                    "Lp/kg6;->Q0([Ljava/lang/Object;)Ljava/util/List;" &&
+                    (instruction as FiveRegisterInstruction).registerCount == 1 &&
+                    instruction.registerC == 0
+            }
+        } ?: throw PatchException("Spotify settings ABI changed: the root rows are not collected by Lp/kg6;->Q0")
+        val rows = rootInstructions.subList(capture, assemble).lastOrNull {
+            it.opcode == Opcode.NEW_ARRAY && (it as ReferenceInstruction).reference.toString() == "[Lp/kjc1;"
+        } ?: throw PatchException("Spotify settings ABI changed: the root rows are not a kjc1 array")
+        check(rows is OneRegisterInstruction && rows.registerA == 0) { "The root rows are not in v0" }
+        root.addInstructions(assemble, """
+            move-object/from16 v45, v0
+            invoke-static/range {v44 .. v45}, ${EXTENSION}nativebridge/SettingsBridge;->append(Lp/w2s;[Lp/kjc1;)[Lp/kjc1;
+            move-result-object v0
+        """.trimIndent())
         root.addInstructions(capture + 1, "move-object/from16 v44, v0")
 
         val analytics = mutableClassDefBy("Lp/z0q0;").methods.single {

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class VerifyAdsDexTest {
     enum Change { NONE, ARGUMENT, RESULT, GETTER, FILTER, ITERATOR, CALLER, MISSING, DUPLICATE, CAPABILITY }
-    enum PlayerChange { NONE, OPCODE, ARGUMENT, RESULT, BRANCH, GETTER, CAPABILITY, CAPABILITY_ACCESS,
+    enum PlayerChange { NONE, OPCODE, ARGUMENT, RESULT, BRANCH, GETTER, CASE, CAPABILITY, CAPABILITY_ACCESS,
         EMBEDDED_MISSING, EMBEDDED_OWNER, EMBEDDED_LITERAL, EMBEDDED_BRANCH, EMBEDDED_ORIGINAL,
         EMBEDDED_REGISTER, EMBEDDED_ARGUMENT, EMBEDDED_DUPLICATE, EMBEDDED_RETURN, EMBEDDED_PARAM }
 
@@ -48,15 +48,14 @@ class VerifyAdsDexTest {
 
     List<ImmutableClassDef> playerFixture(PlayerChange change) {
         var code = List.<Instruction>of(
-                new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 4, 0, 0, 0, 0,
-                        new ImmutableMethodReference("Lcom/spotify/scrollsita/v1/Section;",
-                                change == PlayerChange.GETTER ? "c0" : "b0", List.of(), "Z")),
-                new ImmutableInstruction11x(Opcode.MOVE_RESULT, 4),
+                new ImmutableInstruction22c(Opcode.IGET, 4, 0, new ImmutableFieldReference(
+                        "Lcom/spotify/scrollsita/v1/Section;", change == PlayerChange.GETTER ? "c" : "b", "I")),
+                new ImmutableInstruction21s(Opcode.CONST_16, 5, change == PlayerChange.CASE ? 31 : 30),
                 new ImmutableInstruction3rc(change == PlayerChange.OPCODE ? Opcode.INVOKE_VIRTUAL_RANGE : Opcode.INVOKE_STATIC_RANGE,
-                        change == PlayerChange.ARGUMENT ? 5 : 4, 1,
-                        new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "showImageBrandAd", List.of("Z"), "Z")),
-                new ImmutableInstruction11x(Opcode.MOVE_RESULT, change == PlayerChange.RESULT ? 5 : 4),
-                new ImmutableInstruction21t(Opcode.IF_EQZ, change == PlayerChange.BRANCH ? 5 : 4, 2),
+                        change == PlayerChange.ARGUMENT ? 6 : 4, 1,
+                        new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "showImageBrandAdSection", List.of("I"), "I")),
+                new ImmutableInstruction11x(Opcode.MOVE_RESULT, change == PlayerChange.RESULT ? 6 : 4),
+                new ImmutableInstruction22t(change == PlayerChange.BRANCH ? Opcode.IF_EQ : Opcode.IF_NE, 4, 5, 2),
                 new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 4));
         var caller = new ImmutableMethod(VerifyAdsDex.IMAGE_AD_CALLER, "invoke",
                 List.of(new ImmutableMethodParameter("Ljava/lang/Object;", Set.of(), null)),
@@ -104,9 +103,8 @@ class VerifyAdsDexTest {
             String structure = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;"
                     : "Lcom/spotify/casita/v1/resolved/HomeStructure;";
             var code = new ArrayList<Instruction>(List.of(
-                new ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 4, 0, 0, 0, 0,
-                    new ImmutableMethodReference(structure, change == Change.GETTER ? "x" : browse ? "o" : "p", List.of(), "Lp/ebc0;")),
-                new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 4),
+                new ImmutableInstruction22c(Opcode.IGET_OBJECT, 4, 0,
+                    new ImmutableFieldReference(structure, change == Change.GETTER ? "b" : "a", "Lp/ebc0;")),
                 new ImmutableInstruction3rc(Opcode.INVOKE_STATIC_RANGE, change == Change.ARGUMENT ? 5 : 4, 1,
                     new ImmutableMethodReference(VerifyAdsDex.HELPER, change == Change.FILTER ? "filter" : browse ? "browse" : "home",
                         List.of("Ljava/util/List;"), "Ljava/util/List;")),

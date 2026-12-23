@@ -9,6 +9,10 @@ public final class PlayerAdCards {
         return present && !PatchSettings.hidePlayerAdCardsEnabled();
     }
 
+    public static int showImageBrandAdSection(int sectionType) {
+        return PatchSettings.hidePlayerAdCardsEnabled() ? 0 : sectionType;
+    }
+
     public static boolean showEmbeddedAd() {
         return !PatchSettings.hidePlayerAdCardsEnabled();
     }

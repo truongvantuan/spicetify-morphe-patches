@@ -23,7 +23,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-import com.android.tools.smali.dexlib2.iface.value.IntEncodedValue
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import java.util.Properties
 
 // The router service lost its kept name in 9.2.10.3040; the snapshot pins it as this, and H1 finds it by what it calls.
@@ -37,7 +37,7 @@ private const val MENU_MODEL = "Lp/z7o;"
 private const val COLLECTION_TRACK = "Lspotify/collection/esperanto/proto/CollectionTrack;"
 private const val COLLECTION_ARTIST = "Lspotify/collection/esperanto/proto/CollectionArtist;"
 private const val ARTIST_METADATA = "Lcom/spotify/cosmos/util/proto/ArtistMetadata;"
-private const val HOME_FEEDS = "Lp/fn40;"
+private const val HOME_FEEDS = "Lp/ze50;"
 private const val CHIP_EVENTS = "Lp/orw;"
 private const val HOME_CHIP_BRIDGE = "Lapp/spicetify/extension/spotify/extensions/nativebridge/HomeChipBridge;"
 private const val SHUFFLE_BUTTON = "Lp/zyu;"
@@ -49,13 +49,17 @@ private const val SECTION = "Lcom/spotify/casita/v1/resolved/Section;"
 private const val PROVIDED = "Lcom/spotify/casita/v1/resolved/Provided;"
 private const val LIBRARY_HEADER = "spotify/your_library/esperanto/proto/YourLibraryResponseHeader"
 
-// Every protobuf field number the extension's Esperanto.java and Catalog.java write or read, as
-// class#NAME_FIELD_NUMBER, for the extensions and for the Home pins picker, which reads Your Library's names
-// and covers. These classes keep their names and constants, so a build that renumbers a field fails here.
+// Every protobuf field number the extension's Esperanto.java and Catalog.java write or read that the
+// trimmed generated protobuf schemas still declare, as class#NAME_FIELD_NUMBER, for the extensions and
+// for the Home pins picker, which reads Your Library's names and covers. Spotify 9.2.10 no longer emits
+// *_FIELD_NUMBER constants; each class's dynamicMethod carries a compact schema string instead, and the
+// check reads the field numbers from that. A build that renumbers or drops a field fails here.
 // Map entries are not covered: protobuf numbers their key and value 1 and 2. Nor are enum values, since
 // obfuscated enums keep no constants: the playlist query's BoolPredicate (4, 3, 7 and 6), Your Library's
 // Filter (PLAYLIST 2, ALBUM 0) and LinkType (TRACK 4), and the album type COMPILATION (3). Nor is
-// UpdateContextRequest, which has no Java class.
+// UpdateContextRequest, which has no Java class. A few fields the extension still reads or writes are
+// trimmed out of Spotify's client classes (play-as-next reasons, album copyrights, old playlist allows);
+// the server protocol keeps their numbers, but there is no schema here to check them against.
 internal val esperantoFieldNumbers = mapOf(
     "Lcom/spotify/player/esperanto/proto/EsContextPlayerState\$ContextPlayerState;" to mapOf(
         "TIMESTAMP" to 1, "CONTEXT_URI" to 2, "CONTEXT_RESTRICTIONS" to 4, "TRACK" to 7, "PLAYBACK_ID" to 8,
@@ -64,8 +68,8 @@ internal val esperantoFieldNumbers = mapOf(
     ),
     "Lcom/spotify/player/esperanto/proto/EsRestrictions\$Restrictions;" to mapOf(
         "DISALLOW_SEEKING_REASONS" to 3, "DISALLOW_INSERTING_INTO_NEXT_TRACKS_REASONS" to 15,
-        "DISALLOW_ADD_TO_QUEUE_REASONS" to 22, "DISALLOW_PLAY_AS_NEXT_IN_QUEUE_REASONS" to 27,
-        "DISALLOW_ADD_TO_QUEUE_TRACK_REASONS" to 31, "DISALLOW_VIEWING_QUEUE_REASONS" to 37,
+        "DISALLOW_ADD_TO_QUEUE_REASONS" to 22, "DISALLOW_ADD_TO_QUEUE_TRACK_REASONS" to 31,
+        "DISALLOW_VIEWING_QUEUE_REASONS" to 37,
     ),
     "Lcom/spotify/player/esperanto/proto/EsSeekTo\$SeekToRequest;" to mapOf("OPTIONS" to 1, "POSITION" to 3),
     "Lcom/spotify/player/esperanto/proto/EsPlayAsNextInQueueRequest\$PlayAsNextInQueueRequest;" to mapOf("TRACKS" to 1),
@@ -95,19 +99,20 @@ internal val esperantoFieldNumbers = mapOf(
     "Lspotify/playlist/esperanto/proto/PlaylistRange;" to mapOf("START" to 1, "LENGTH" to 2),
     "Lcom/spotify/playlist/policy/proto/PlaylistRequestDecorationPolicy;" to mapOf("PLAYLIST" to 1, "ITEM" to 4),
     "Lcom/spotify/playlist/policy/proto/PlaylistDecorationPolicy;" to
-        mapOf("NAME" to 3, "OWNED_BY_SELF" to 19, "ALLOWS" to 35, "UNRANGED_LENGTH" to 49),
-    "Lcom/spotify/playlist/policy/proto/PlaylistAllowsDecorationPolicy;" to mapOf("INSERT" to 1),
+        mapOf("NAME" to 3, "OWNED_BY_SELF" to 19, "BASE_PERMISSION" to 41, "USER_CAPABILITIES" to 42,
+            "UNRANGED_LENGTH" to 49),
     "Lcom/spotify/playlist/policy/proto/PlaylistItemDecorationPolicy;" to
         mapOf("URI" to 1, "ADD_TIME" to 10, "ADDED_BY" to 11),
     "Lcom/spotify/playlist/policy/proto/UserDecorationPolicy;" to mapOf("USERNAME" to 1, "LINK" to 2, "NAME" to 3),
     "Lspotify/playlist/esperanto/proto/PlaylistGetResponse;" to mapOf("STATUS" to 1, "DATA" to 2),
     "Lspotify/playlist/esperanto/proto/ResponseStatus;" to mapOf("STATUS_CODE" to 1),
     "Lcom/spotify/playlist/proto/PlaylistRequest\$Response;" to
-        mapOf("ITEM" to 1, "PLAYLIST" to 2, "UNRANGED_LENGTH" to 4, "LOADING_CONTENTS" to 6),
+        mapOf("ITEM" to 1, "PLAYLIST" to 2, "UNRANGED_LENGTH" to 4, "LOADING_CONTENTS" to 6,
+            "USER_CAPABILITIES" to 24),
     "Lcom/spotify/playlist/proto/PlaylistRequest\$Item;" to mapOf("ADD_TIME" to 2, "ADDED_BY" to 3, "URI" to 18),
     "Lcom/spotify/playlist/proto/PlaylistRequest\$Playlist;" to mapOf("PLAYLIST_METADATA" to 1),
-    "Lcom/spotify/playlist/proto/PlaylistMetadata;" to mapOf("NAME" to 2, "OWNED_BY_SELF" to 4, "ALLOWS" to 18),
-    "Lcom/spotify/playlist/proto/Allows;" to mapOf("CAN_INSERT" to 1),
+    "Lcom/spotify/playlist/proto/PlaylistMetadata;" to mapOf("NAME" to 2, "OWNED_BY_SELF" to 4),
+    "Lcom/spotify/playlist/proto/Capabilities;" to mapOf("CAN_EDIT_ITEMS" to 5),
     "Lcom/spotify/playlist/proto/User;" to mapOf("LINK" to 1, "USERNAME" to 2, "DISPLAY_NAME" to 3),
     "Lcom/spotify/metadata/esperanto/proto/GetEntityRequest;" to mapOf("URI" to 1),
     "Lcom/spotify/metadata/esperanto/proto/GetEntityResponse;" to mapOf("ITEM" to 1),
@@ -120,7 +125,7 @@ internal val esperantoFieldNumbers = mapOf(
     ),
     "Lcom/spotify/metadata/proto/Metadata\$AlbumGroup;" to mapOf("ALBUM" to 1),
     "Lcom/spotify/metadata/proto/Metadata\$Album;" to
-        mapOf("GID" to 1, "NAME" to 2, "TYPE" to 4, "LABEL" to 5, "DATE" to 6, "DISC" to 11, "COPYRIGHT" to 13),
+        mapOf("GID" to 1, "NAME" to 2, "TYPE" to 4, "LABEL" to 5, "DATE" to 6, "DISC" to 11),
     "Lcom/spotify/metadata/proto/Metadata\$Copyright;" to mapOf("TEXT" to 2),
     "Lcom/spotify/metadata/proto/Metadata\$Date;" to mapOf("YEAR" to 1, "MONTH" to 2, "DAY" to 3),
     "Lcom/spotify/metadata/proto/Metadata\$Disc;" to mapOf("TRACK" to 3),
@@ -157,10 +162,8 @@ internal val playerBridgePatch = bytecodePatch {
 
     execute {
         checkSnapshot { it == COSMOS_SERVICE }
-        val mismatches = fieldNumberMismatches(esperantoFieldNumbers) { key ->
-            val (type, name) = key.split('#')
-            val constant = classDefByOrNull(type)?.staticFields?.firstOrNull { it.name == name }
-            (constant?.initialValue as? IntEncodedValue)?.value
+        val mismatches = fieldNumberMismatches(esperantoFieldNumbers) { type ->
+            schemaFieldNumbers(type, ::classDefByOrNull)
         }
         if (mismatches.isNotEmpty()) throw PatchException("Spotify extensions protocol changed: $mismatches")
 
@@ -210,32 +213,38 @@ val extensionsPatch = bytecodePatch(
         // list on two paths that meet before its model's header is built, so T1 goes after that, in v4's
         // place, since 1725 stores the model's default mask there. T2's v1 is dead until its new-instance.
         val trackMenu = mutableClassDefBy(TRACK_MENU).methods.single {
-            it.name == "e" && it.parameterTypes.getOrNull(2) == COLLECTION_TRACK
+            it.name == "g" && it.parameterTypes.getOrNull(2) == COLLECTION_TRACK
         }
-        if (!isTrackMenuEnd(trackMenu.implementation!!.instructions, 1725)) {
-            throw PatchException("Spotify extensions ABI changed: $TRACK_MENU. Use the verified Spotify 9.2.10.3040 APK.")
-        }
+        val trackMenuInstructions = trackMenu.implementation!!.instructions.toList()
+        val trackMenuEnd = trackMenuInstructions.indices.singleOrNull { isTrackMenuEnd(trackMenuInstructions, it) }
+            ?: throw PatchException("Spotify extensions ABI changed: $TRACK_MENU. Use the verified Spotify 9.2.10.3040 APK.")
         val track = parameterRegister(trackMenu.implementation!!.registerCount, trackMenu.parameterTypes, 2)
         val artistMenu = mutableClassDefBy(ARTIST_MENU).methods.single {
             it.name == "invokeSuspend" && it.parameterTypes == listOf("Ljava/lang/Object;")
         }
-        val artist = artistRegister(artistMenu.implementation!!.instructions, 1300)
+        val artistMenuInstructions = artistMenu.implementation!!.instructions.toList()
+        val artistMenuIndex = artistMenuInstructions.indices.singleOrNull { artistRegister(artistMenuInstructions, it) != null }
             ?: throw PatchException("Spotify extensions ABI changed: $ARTIST_MENU. Use the verified Spotify 9.2.10.3040 APK.")
+        val artist = artistRegister(artistMenuInstructions, artistMenuIndex)!!
 
         // A and B: Home's filter row gets the Random pill once Lp/va30;->a has rewritten the server's chips,
-        // which v4 holds until 79 copies them. Each chip tap is offered to the chip bridge before its
-        // Lp/hcb0; reaches Home's loop at 854. v1, the chip's id, is dead after 853, so it takes the answer,
-        // and a handled tap skips to the case's return at 866.
-        val homeFeeds = mutableClassDefBy(HOME_FEEDS).methods.single { it.name == "p" }
-        if (!isChipsCopy(homeFeeds.implementation!!.instructions, 79)) {
-            throw PatchException("Spotify extensions ABI changed: $HOME_FEEDS. Use the verified Spotify 9.2.10.3040 APK.")
+        // which v5 holds until 84 copies them. Each chip tap is offered to the chip bridge before its
+        // Lp/lp20; reaches Home's loop at 742. v1, the chip's id, is dead after 741, so it takes the answer,
+        // and a handled tap skips to the case's return at 754.
+        val homeFeeds = mutableClassDefBy(HOME_FEEDS).methods.single {
+            it.name == "a" && it.parameterTypes == listOf("Lp/su60;", "Z", "Lp/zbo;")
         }
+        val homeFeedInstructions = homeFeeds.implementation!!.instructions.toList()
+        val chipsCopy = homeFeedInstructions.indices.singleOrNull { isChipsCopy(homeFeedInstructions, it) }
+            ?: throw PatchException("Spotify extensions ABI changed: $HOME_FEEDS. Use the verified Spotify 9.2.10.3040 APK.")
         val chipEvents = mutableClassDefBy(CHIP_EVENTS).methods.single {
             it.name == "invoke" && it.parameterTypes == listOf("Ljava/lang/Object;", "Ljava/lang/Object;")
         }
-        if (!isChipTapSend(chipEvents.implementation!!.instructions, 854, 866)) {
-            throw PatchException("Spotify extensions ABI changed: $CHIP_EVENTS. Use the verified Spotify 9.2.10.3040 APK.")
-        }
+        val chipInstructions = chipEvents.implementation!!.instructions.toList()
+        val chipSend = chipInstructions.indices.singleOrNull { isChipTapSend(chipInstructions, it) }
+            ?: throw PatchException("Spotify extensions ABI changed: $CHIP_EVENTS. Use the verified Spotify 9.2.10.3040 APK.")
+        val chipSkip = (chipSend + 1 until chipInstructions.size).singleOrNull { isChipTapReturn(chipInstructions, it) }
+            ?: throw PatchException("Spotify extensions ABI changed: $CHIP_EVENTS. Use the verified Spotify 9.2.10.3040 APK.")
 
         // N1: Now Playing's shuffle button gets its long-press at the end of its constructor, where v2
         // still holds the button that 62 stored.
@@ -258,46 +267,52 @@ val extensionsPatch = bytecodePatch(
 
         // P1 to P6: Hide podcasts' filters. Each index must hold the instruction found there in this
         // build, so a wrong index refuses.
-        val homeSection = hookSite("Lp/onl;", "k", listOf(SECTION), 0,
-            Opcode.INVOKE_VIRTUAL, "Lp/onl;->d($SECTION)Lp/tj80;")
-        val homeItems = mutableClassDefBy(PROVIDED).methods.single { it.name == "getItemsList" }
-        if (!isItemsGetter(homeItems.implementation!!.instructions)) {
+        val homeSection = hookSite("Lp/onl;", "x", listOf(SECTION), 0,
+            Opcode.INVOKE_VIRTUAL, "Lp/onl;->m($SECTION)Lp/ur90;")
+        // P2: Spotify 9.2.10 reads the Provided protobuf's list field directly in its Home mappers.
+        val homeItems = mutableClassDefBy("Lp/onl;").methods.flatMap { method ->
+            val instructions = method.implementation?.instructions?.toList() ?: return@flatMap emptyList()
+            instructions.withIndex().filter { (_, instruction) ->
+                isHookSite(instruction, Opcode.IGET_OBJECT, "$PROVIDED->a:Lp/ebc0;")
+            }.map { (index, instruction) -> Triple(method, index, (instruction as OneRegisterInstruction).registerA) }
+        }
+        if (homeItems.size != 6) {
             throw PatchException("Spotify extensions ABI changed: $PROVIDED. Use the verified Spotify 9.2.10.3040 APK.")
         }
         // P3's list is copied into v0 first, so its second instruction must be the ArrayList the code builds next.
         val homeChips = hookSite("Lp/va30;", "a", listOf("Ljava/util/List;"), 0, Opcode.MOVE_OBJECT_FROM16)
         hookSite("Lp/va30;", "a", listOf("Ljava/util/List;"), 2, Opcode.NEW_INSTANCE, "Ljava/util/ArrayList;")
-        val searchEntity = hookSite("Lp/jma1;", "b", listOf("Lcom/spotify/searchview/proto/Entity;"), 0,
+        val searchEntity = hookSite("Lp/jma1;", "a", listOf("Lcom/spotify/searchview/proto/Entity;"), 0,
             Opcode.MOVE_OBJECT_FROM16)
         val searchChips = hookSite("Lp/n2n;", "<init>", listOf("Ljava/util/ArrayList;"), 1,
             Opcode.IPUT_OBJECT, "Lp/n2n;->a:Ljava/util/ArrayList;")
         // P6 takes the Your Library chips as Spotify's mapper gets them from the chip builder, on their way
         // to Lp/pwh0;'s constructor. Not in that constructor: the server-files patch pins Lp/pwh0;, and
         // patches run in name order, so a changed Lp/pwh0; would refuse that patch whenever it ran second.
-        val libraryChips = hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 50,
+        val libraryChips = hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 49,
             Opcode.INVOKE_INTERFACE_RANGE, "Lp/hff0;->a(ZZL$LIBRARY_HEADER;Ljava/util/List;Ljava/util/List;)Ljava/util/List;")
-        hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 51, Opcode.MOVE_RESULT_OBJECT)
-        val chips = libraryChips.getInstruction<OneRegisterInstruction>(51).registerA
+        hookSite("Lp/qav;", "invoke", listOf("Ljava/lang/Object;", "Ljava/lang/Object;"), 50, Opcode.MOVE_RESULT_OBJECT)
+        val chips = libraryChips.getInstruction<OneRegisterInstruction>(50).registerA
 
-        trackMenu.addInstructions(1725, """
-            move-object/from16 v4, v$track
-            invoke-static {v1, v4}, $MENU_BRIDGE->track(Ljava/util/List;Ljava/lang/Object;)Ljava/util/List;
-            move-result-object v1
+        trackMenu.addInstructions(trackMenuEnd, """
+            move-object/from16 v3, v$track
+            invoke-static {v0, v3}, $MENU_BRIDGE->track(Ljava/util/List;Ljava/lang/Object;)Ljava/util/List;
+            move-result-object v0
         """.trimIndent())
-        artistMenu.addInstructions(1300, """
+        artistMenu.addInstructions(artistMenuIndex, """
             move-object/from16 v1, v$artist
             invoke-static {v0, v1}, $MENU_BRIDGE->artist(Ljava/util/List;Ljava/lang/Object;)Ljava/util/List;
             move-result-object v0
         """.trimIndent())
-        homeFeeds.addInstructions(79, """
-            invoke-static {v4}, $HOME_CHIP_BRIDGE->chips(Ljava/util/List;)Ljava/util/List;
-            move-result-object v4
+        homeFeeds.addInstructions(chipsCopy, """
+            invoke-static {v5}, $HOME_CHIP_BRIDGE->chips(Ljava/util/List;)Ljava/util/List;
+            move-result-object v5
         """.trimIndent())
-        chipEvents.addInstructionsWithLabels(854, """
+        chipEvents.addInstructionsWithLabels(chipSend, """
             invoke-static {v1}, $HOME_CHIP_BRIDGE->onTap(Ljava/lang/String;)Z
             move-result v1
             if-nez v1, :handled
-        """.trimIndent(), ExternalLabel("handled", chipEvents.getInstruction(866)))
+        """.trimIndent(), ExternalLabel("handled", chipEvents.getInstruction(chipSkip)))
         shuffleButton.addInstructions(63,
             "invoke-static {v2}, Lapp/spicetify/extension/spotify/extensions/NowPlayingShuffle;->onButton(Landroid/view/View;)V")
         listMenu.addInstructions(4, """
@@ -306,8 +321,8 @@ val extensionsPatch = bytecodePatch(
         """.trimIndent())
 
         // P1 and P4 return null for a dropped section or result, which every caller already skips. v0 is
-        // free at both: g0 writes it at index 1 or in its catch handler before any read, and b's index 0
-        // writes it. The code lands before g0's try block, which starts at the original index 0.
+        // free at both: x writes it in its catch handler before any read, and a's index 0 writes it. The
+        // code lands before x's try block, which starts at the original index 0.
         homeSection.addInstructionsWithLabels(0, """
             invoke-static {p1}, $HIDE_PODCASTS->hideHomeSection(Ljava/lang/Object;)Z
             move-result v0
@@ -315,11 +330,17 @@ val extensionsPatch = bytecodePatch(
             const/4 v0, 0x0
             return-object v0
         """.trimIndent(), ExternalLabel("keep", homeSection.getInstruction(0)))
-        homeItems.addInstructions(1, """
-            invoke-static {v0}, $HIDE_PODCASTS->filterHomeItems(Ljava/util/List;)Ljava/util/List;
-            move-result-object v0
-        """.trimIndent())
-        // p0 is v20 here, beyond the 4-bit registers of invoke-static {p0}.
+        // Filter each direct read of Provided's list field, after the field has been loaded.
+        homeItems.groupBy { it.first }.forEach { (method, sites) ->
+            sites.sortedByDescending { it.second }.forEach { (_, index, register) ->
+                val call = if (register <= 15) "invoke-static {v$register}" else "invoke-static/range {v$register .. v$register}"
+                method.addInstructions(index + 1, """
+                    $call, $HIDE_PODCASTS->filterHomeItems(Ljava/util/List;)Ljava/util/List;
+                    move-result-object v$register
+                """.trimIndent())
+            }
+        }
+        // p0 is v21 here, beyond the 4-bit registers of invoke-static {p0}.
         homeChips.addInstructions(0, """
             invoke-static/range {p0 .. p0}, $HIDE_PODCASTS->filterHomeChips(Ljava/util/List;)Ljava/util/List;
             move-result-object p0
@@ -336,7 +357,7 @@ val extensionsPatch = bytecodePatch(
             invoke-static {p1}, $HIDE_PODCASTS->filterSearchChips(Ljava/util/ArrayList;)Ljava/util/ArrayList;
             move-result-object p1
         """.trimIndent())
-        libraryChips.addInstructions(52, """
+        libraryChips.addInstructions(51, """
             invoke-static/range {v$chips .. v$chips}, $HIDE_PODCASTS->filterLibraryChips(Ljava/util/List;)Ljava/util/List;
             move-result-object v$chips
         """.trimIndent())
@@ -379,26 +400,41 @@ internal fun isHookSite(instruction: Instruction?, opcode: Opcode, reference: St
     instruction?.opcode == opcode && (instruction as? ReferenceInstruction)?.reference?.toString() == reference
 
 /**
- * Whether [index] holds A's place in `Lp/fn40;->p`: `new-instance v5, ArrayList`, which copies
- * the chips, right after `move-result-object v4` took them from `Lp/va30;->a`. A replaces them in v4 first.
+ * Whether [index] holds A's place in `Lp/ze50;->a`: `new-instance v7, ArrayList`, which copies
+ * the chips, right after `move-result-object v5` took them from `Lp/va30;->a`. A replaces them in v5 first.
  */
 internal fun isChipsCopy(instructions: List<Instruction>, index: Int): Boolean {
     val chips = instructions.getOrNull(index - 1)
     val copy = instructions.getOrNull(index)
-    return isHookSite(chips, Opcode.MOVE_RESULT_OBJECT) && (chips as OneRegisterInstruction).registerA == 4 &&
-        isHookSite(copy, Opcode.NEW_INSTANCE, "Ljava/util/ArrayList;") && (copy as OneRegisterInstruction).registerA == 5
+    return isHookSite(chips, Opcode.MOVE_RESULT_OBJECT) && (chips as OneRegisterInstruction).registerA == 5 &&
+        isHookSite(copy, Opcode.NEW_INSTANCE, "Ljava/util/ArrayList;") && (copy as OneRegisterInstruction).registerA == 7
 }
 
 /**
- * Whether [index] holds B's place in `Lp/orw;->invoke`: `invoke-virtual {v3, v0}, Lp/flt;->invoke`, which
- * sends a chip tap's `Lp/hcb0;` to Home's loop, and [end] holds the `return-object v11` that B skips to.
+ * Whether [index] holds B's place in `Lp/orw;->invoke`: `invoke-virtual {v3, v0}, Lp/zt60;->invoke`, which
+ * sends a chip tap's `Lp/lp20;` to Home's loop, right after the event is built with the chip's id in v1.
  */
-internal fun isChipTapSend(instructions: List<Instruction>, index: Int, end: Int): Boolean {
+internal fun isChipTapSend(instructions: List<Instruction>, index: Int): Boolean {
+    val event = instructions.getOrNull(index - 1)
     val send = instructions.getOrNull(index)
-    val done = instructions.getOrNull(end)
-    return isHookSite(send, Opcode.INVOKE_VIRTUAL, "Lp/flt;->invoke(Ljava/lang/Object;)Ljava/lang/Object;") &&
-        (send as FiveRegisterInstruction).registerC == 3 && send.registerD == 0 &&
-        isHookSite(done, Opcode.RETURN_OBJECT) && (done as OneRegisterInstruction).registerA == 11
+    return isHookSite(event, Opcode.INVOKE_DIRECT, "Lp/lp20;-><init>(Ljava/lang/String;Lp/f3c0;I)V") &&
+        (event as FiveRegisterInstruction).let {
+            it.registerCount == 4 && it.registerC == 0 && it.registerD == 1 && it.registerE == 2
+        } &&
+        isHookSite(send, Opcode.INVOKE_VIRTUAL, "Lp/zt60;->invoke(Ljava/lang/Object;)Ljava/lang/Object;") &&
+        (send as FiveRegisterInstruction).let { it.registerCount == 2 && it.registerC == 3 && it.registerD == 0 }
+}
+
+/**
+ * Whether [index] holds the return that a handled chip tap skips to in `Lp/orw;->invoke`:
+ * `const/4 v9, 0`, then `return-object v9`.
+ */
+internal fun isChipTapReturn(instructions: List<Instruction>, index: Int): Boolean {
+    val reset = instructions.getOrNull(index)
+    val done = instructions.getOrNull(index + 1)
+    return isHookSite(reset, Opcode.CONST_4) && (reset as OneRegisterInstruction).registerA == 9 &&
+        (reset as NarrowLiteralInstruction).narrowLiteral == 0 &&
+        isHookSite(done, Opcode.RETURN_OBJECT) && (done as OneRegisterInstruction).registerA == 9
 }
 
 /**
@@ -421,12 +457,6 @@ internal fun isItemProvidersStore(instruction: Instruction?): Boolean =
     isHookSite(instruction, Opcode.IPUT_OBJECT, "$LIST_MENU->d:Ljava/util/List;") &&
         (instruction as TwoRegisterInstruction).registerA == 4 && instruction.registerB == 0
 
-/** Whether [instructions] are the whole of P2's getter: `iget-object v0, v0, Provided;->items_`, then `return-object v0`. */
-internal fun isItemsGetter(instructions: List<Instruction>): Boolean =
-    instructions.size == 2 && isHookSite(instructions[0], Opcode.IGET_OBJECT, "$PROVIDED->items_:Lp/ebc0;") &&
-        isHookSite(instructions[1], Opcode.RETURN_OBJECT) &&
-        instructions.all { (it as OneRegisterInstruction).registerA == 0 }
-
 /** Whether [instruction] is `new-instance v1, Lp/z7o;`, the menu model that T2 inserts before. */
 internal fun isMenuModel(instruction: Instruction?): Boolean =
     isHookSite(instruction, Opcode.NEW_INSTANCE, MENU_MODEL) && (instruction as OneRegisterInstruction).registerA == 1
@@ -447,21 +477,21 @@ internal fun artistRegister(instructions: List<Instruction>, index: Int): Int? {
 }
 
 /**
- * Whether [index] holds T1's place in `Lp/mam1;->e`: `const/4 v4, 0x4`, the default mask that the menu model's
- * constructor takes, which is the last that touches v4. The frozen list is in v1 by then, on both paths to the
- * model, and the model, `new-instance v3, Lp/z7o;`, is six instructions back and built by the next one:
- * `invoke-direct {v3, v0, v1, v4}, Lp/z7o;-><init>(Lp/t4o;Ljava/util/List;I)V`, with the header in v0.
+ * Whether [index] holds T1's place in `Lp/mam1;->g`: `const/4 v3, 0x4`, the default mask that the menu model's
+ * constructor takes. The frozen list is in v0 by then, on both paths to the model, and the model,
+ * `new-instance v1, Lp/z7o;`, is twelve instructions back and built by the next one:
+ * `invoke-direct {v1, v2, v0, v3}, Lp/z7o;-><init>(Lp/t4o;Ljava/util/List;I)V`, with the header in v2.
  */
 internal fun isTrackMenuEnd(instructions: List<Instruction>, index: Int): Boolean {
-    val model = instructions.getOrNull(index - 6)
+    val model = instructions.getOrNull(index - 12)
     val mask = instructions.getOrNull(index)
     val build = instructions.getOrNull(index + 1)
-    return isHookSite(model, Opcode.NEW_INSTANCE, MENU_MODEL) && (model as OneRegisterInstruction).registerA == 3 &&
-        isHookSite(mask, Opcode.CONST_4) && (mask as OneRegisterInstruction).registerA == 4 &&
+    return isHookSite(model, Opcode.NEW_INSTANCE, MENU_MODEL) && (model as OneRegisterInstruction).registerA == 1 &&
+        isHookSite(mask, Opcode.CONST_4) && (mask as OneRegisterInstruction).registerA == 3 &&
         (mask as NarrowLiteralInstruction).narrowLiteral == 4 &&
         isHookSite(build, Opcode.INVOKE_DIRECT, "$MENU_MODEL-><init>(Lp/t4o;Ljava/util/List;I)V") &&
         (build as FiveRegisterInstruction).let {
-            it.registerCount == 4 && it.registerC == 3 && it.registerD == 0 && it.registerE == 1 && it.registerF == 4
+            it.registerCount == 4 && it.registerC == 1 && it.registerD == 2 && it.registerE == 0 && it.registerF == 3
         }
 }
 
@@ -474,15 +504,115 @@ internal fun parameterRegister(registerCount: Int, parameters: List<CharSequence
     return registerCount - words(parameters) + words(parameters.take(position))
 }
 
-/** Each expected `class#FIELD_NUMBER` whose value in the APK differs, or that the APK lacks. */
-internal fun fieldNumberMismatches(expected: Map<String, Int>, actual: (String) -> Int?): List<String> =
-    expected.mapNotNull { (key, number) ->
-        when (val found = actual(key)) {
-            number -> null
-            null -> "$key missing"
-            else -> "$key expected $number, found $found"
+/**
+ * Each expected `class#FIELD_NUMBER` that the schema of [type] in the APK lacks. [schemaFields] returns
+ * the field numbers of a class's generated protobuf schema, or null when that class or schema is absent.
+ * The generated classes no longer carry FIELD_NUMBER constants; their dynamicMethod builds a compact
+ * schema string instead, and this reads the numbers from it.
+ */
+internal fun fieldNumberMismatches(expected: Map<String, Int>, schemaFields: (String) -> Set<Int>?): List<String> {
+    val cache = mutableMapOf<String, Set<Int>?>()
+    return expected.mapNotNull { (key, number) ->
+        val type = key.substringBefore('#')
+        val fields = cache.getOrPut(type) { schemaFields(type) }
+        when {
+            fields == null -> "$key missing"
+            number in fields -> null
+            else -> "$key expected $number, found schema fields ${fields.sorted()}"
         }
     }
+}
+
+/** The field numbers of [type]'s generated protobuf schema, also considering its classic metadata twin. */
+internal fun schemaFieldNumbers(type: String, classDefByType: (String) -> ClassDef?): Set<Int>? {
+    val candidates = mutableListOf(type)
+    val classicMarker = "Lcom/spotify/metadata/classic/proto/"
+    val slimMarker = "Lcom/spotify/metadata/proto/"
+    when {
+        type.startsWith(slimMarker) -> candidates += classicMarker + type.removePrefix(slimMarker)
+        type.startsWith(classicMarker) -> candidates += slimMarker + type.removePrefix(classicMarker)
+    }
+    var fields: Set<Int>? = null
+    for (candidate in candidates) {
+        val definition = classDefByType(candidate) ?: continue
+        val found = protobufSchemaFieldNumbers(definition) ?: continue
+        fields = fields?.plus(found) ?: found
+    }
+    return fields
+}
+
+/**
+ * Reads the field numbers from a generated protobuf message's `dynamicMethod`: the string passed to
+ * `com.google.protobuf.f.newMessageInfo(defaultInstance, schema, objects)` is protobuf-java's compact
+ * RawMessageInfo encoding. It starts with the flags and field count, then the counts and bounds, then
+ * one entry per field: field number, type-with-extra-bits, and for oneof fields or fields with a has-bit
+ * one more encoded integer. Null when the class has no dynamicMethod or schema call.
+ */
+internal fun protobufSchemaFieldNumbers(definition: ClassDef): Set<Int>? {
+    val dynamicMethod = definition.methods.firstOrNull { it.name == "dynamicMethod" } ?: return null
+    val instructions = dynamicMethod.implementation?.instructions?.toList() ?: return null
+    val callIndex = instructions.indexOfFirst { instruction ->
+        instruction.opcode == Opcode.INVOKE_STATIC &&
+            ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+                it.definingClass == "Lcom/google/protobuf/f;" && it.name == "newMessageInfo" &&
+                    it.parameterTypes == listOf("Lp/p4n0;", "Ljava/lang/String;", "[Ljava/lang/Object;")
+            } == true
+    }
+    if (callIndex < 0) return null
+    val call = instructions[callIndex]
+    val schemaRegister = when (call) {
+        is FiveRegisterInstruction -> call.registerD
+        is RegisterRangeInstruction -> call.startRegister + 1
+        else -> return null
+    }
+    for (index in callIndex - 1 downTo 0) {
+        val instruction = instructions[index]
+        if (instruction !is OneRegisterInstruction || instruction.registerA != schemaRegister) continue
+        if (instruction.opcode != Opcode.CONST_STRING && instruction.opcode != Opcode.CONST_STRING_JUMBO) return null
+        val schema = ((instruction as ReferenceInstruction).reference as? StringReference)?.string ?: return null
+        return decodeProtobufSchemaFieldNumbers(schema)
+    }
+    return null
+}
+
+/** Decodes field numbers from protobuf-java's RawMessageInfo schema string; see protobufSchemaFieldNumbers. */
+internal fun decodeProtobufSchemaFieldNumbers(info: String): Set<Int>? {
+    var position = 0
+    fun nextInt(): Int? {
+        if (position >= info.length) return null
+        val first = info[position++].code
+        if (first < 0xD800) return first
+        var result = first and 0x1FFF
+        var shift = 13
+        while (position < info.length) {
+            val next = info[position++].code
+            if (next < 0xD800) {
+                result = result or (next shl shift)
+                return result
+            }
+            result = result or ((next and 0x1FFF) shl shift)
+            shift += 13
+            if (shift > 28) return null
+        }
+        return null
+    }
+    nextInt() ?: return null // flags
+    val fieldCount = nextInt() ?: return null
+    if (fieldCount == 0) return emptySet()
+    if (fieldCount < 0 || fieldCount > 10_000) return null
+    repeat(8) { nextInt() ?: return null } // oneof, has-bits, min, max, entries, maps, repeated, checkInitialized
+    val fields = LinkedHashSet<Int>()
+    repeat(fieldCount) {
+        val number = nextInt() ?: return null
+        val typeWithExtra = nextInt() ?: return null
+        val type = typeWithExtra and 0xFF
+        if (type >= 51 || (type <= 17 && (typeWithExtra and 0x1000) != 0)) {
+            nextInt() ?: return null
+        }
+        fields += number
+    }
+    return fields
+}
 
 /** Whether [instruction] calls [name] on Spotify's `NativeRouter`, whose methods keep their names. */
 private fun callsNativeRouter(instruction: Instruction?, name: String): Boolean {

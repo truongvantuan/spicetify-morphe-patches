@@ -17,8 +17,8 @@ class VerifyThemeDexTest {
     static final ImmutableMethodReference SCRIM = new ImmutableMethodReference(COMPOSE, "scrimAlpha", List.of("F"), "F");
     static final ImmutableMethodReference ICON = new ImmutableMethodReference(COMPOSE, "iconTint", List.of("J"), "J");
     /** The header scrim's and Encore icon's parameters, as in Spotify 9.2.10.3040, and their register counts there. */
-    static final List<String> SCRIM_PARAMETERS = List.of("Lp/xzo0;", "F", "F", "Lp/at60;", "Lp/mue;", "I", "I");
-    static final List<String> ICON_PARAMETERS = List.of("Lp/vc00;", "Lp/zrm;", "Lp/xzo0;", "J", "J", "Z", "Lp/mue;", "I", "I");
+    static final List<String> SCRIM_PARAMETERS = List.of("Lp/xuq0;", "F", "F", "Lp/at60;", "Lp/djl;", "I", "I");
+    static final List<String> ICON_PARAMETERS = List.of("Lp/vc00;", "Lp/kfn;", "Lp/xuq0;", "J", "J", "Z", "Lp/djl;", "I", "I");
 
     enum Change {
         NONE, PALETTE_MISSING, PALETTE_REGISTER, PALETTE_CAST, PALETTE_ELSEWHERE, PRIMITIVES_MISSING,
@@ -41,7 +41,7 @@ class VerifyThemeDexTest {
     }
 
     @Test void rejectsTheScrimOrIconHookAloneWhenNotSelected() {
-        for (String site : List.of("Lp/gls1;", "Lp/ns5;")) {
+        for (String site : List.of("Lp/xmv1;", "Lp/ix5;")) {
             var classes = new ArrayList<ClassDef>();
             for (var definition : apk(Change.NONE, false)) if (!definition.getType().equals(site)) classes.add(definition);
             for (var definition : apk(Change.NONE, true)) if (definition.getType().equals(site)) classes.add(definition);
@@ -58,23 +58,23 @@ class VerifyThemeDexTest {
     /** Spotify's hooked classes and the extension's table methods, patched or as they ship. */
     List<ClassDef> apk(Change change, boolean hooked) {
         var classes = new ArrayList<ClassDef>();
-        classes.add(type("Lp/mhz;", "a", palette(hooked, change == Change.PALETTE_REGISTER ? 1 : 0, change != Change.PALETTE_CAST)));
-        classes.add(type("Lp/ccy;", "invoke", palette(hooked && change != Change.PALETTE_MISSING, 0, true)));
+        classes.add(type("Lp/og00;", "a", palette(hooked, change == Change.PALETTE_REGISTER ? 1 : 0, change != Change.PALETTE_CAST)));
+        classes.add(type("Lp/v0y;", "invoke", palette(hooked && change != Change.PALETTE_MISSING, 0, true)));
         if (change == Change.PALETTE_ELSEWHERE) classes.add(type("Lp/other;", "a", palette(true, 0, true)));
         var primitives = new ArrayList<Instruction>(List.of(
-                new ImmutableInstruction21c(Opcode.SPUT_OBJECT, 0, new ImmutableFieldReference("Lp/hyy;", "a", "Lp/ebd;"))));
+                new ImmutableInstruction21c(Opcode.SPUT_OBJECT, 0, new ImmutableFieldReference("Lp/qxz;", "a", "Lp/jqd;"))));
         if (hooked && change != Change.PRIMITIVES_MISSING) primitives.add(call(PRIMITIVES, 0, 1));
-        classes.add(type("Lp/hyy;", "<clinit>", primitives));
+        classes.add(type("Lp/qxz;", "<clinit>", primitives));
         classes.add(type("Lp/oxz;", "<init>", surface(hooked && change != Change.SURFACE_MISSING,
                 change == Change.SURFACE_VALUE ? 0xFF2A2A2AL : 0xFF282828L, "Lp/oxz;",
                 change == Change.SURFACE_FIELD ? "d" : "c")));
-        classes.add(method("Lp/gls1;", "d", change == Change.SCRIM_INTEGER ? List.of("Lp/xzo0;", "F", "I", "Lp/at60;", "Lp/mue;", "I", "I")
+        classes.add(method("Lp/xmv1;", "b", change == Change.SCRIM_INTEGER ? List.of("Lp/xuq0;", "F", "I", "Lp/at60;", "Lp/djl;", "I", "I")
                 : SCRIM_PARAMETERS, 26, scrim(hooked && change != Change.SCRIM_MISSING && change != Change.SCRIM_ELSEWHERE, change)));
-        classes.add(method("Lp/ns5;", "d", ICON_PARAMETERS, 32, icon(hooked && change != Change.ICON_MISSING && change != Change.ICON_ELSEWHERE,
+        classes.add(method("Lp/ix5;", "e", ICON_PARAMETERS, 32, icon(hooked && change != Change.ICON_MISSING && change != Change.ICON_ELSEWHERE,
                 change == Change.ICON_ACTIVE_TINT ? 26 : 24, change == Change.ICON_LATE)));
         // A fingerprint that matched another method of the same shape.
-        if (change == Change.SCRIM_ELSEWHERE) classes.add(method("Lp/other;", "d", SCRIM_PARAMETERS, 26, scrim(true, Change.NONE)));
-        if (change == Change.ICON_ELSEWHERE) classes.add(method("Lp/other;", "d", ICON_PARAMETERS, 32, icon(true, 24, false)));
+        if (change == Change.SCRIM_ELSEWHERE) classes.add(method("Lp/other;", "b", SCRIM_PARAMETERS, 26, scrim(true, Change.NONE)));
+        if (change == Change.ICON_ELSEWHERE) classes.add(method("Lp/other;", "e", ICON_PARAMETERS, 32, icon(true, 24, false)));
         classes.add(type(VerifyThemeDex.THEME + "ThemeRoleMap;", "encoded",
                 table(hooked && change != Change.ROLES_EMPTY && change != Change.TABLES_EMPTY ? "main:gray_7|card:gray_15" : "")));
         classes.add(type(VerifyThemeDex.THEME + "ComposeTheme;", "table",
@@ -84,11 +84,11 @@ class VerifyThemeDexTest {
 
     List<Instruction> palette(boolean hooked, int register, boolean cast) {
         var code = new ArrayList<Instruction>(List.of(
-                new ImmutableInstruction21c(Opcode.SGET_OBJECT, 0, new ImmutableFieldReference("Lp/c0z;", "a", "Lp/pyy;"))));
+                new ImmutableInstruction21c(Opcode.SGET_OBJECT, 0, new ImmutableFieldReference("Lp/jzz;", "a", "Lp/yxz;"))));
         if (hooked) {
             code.add(call(PALETTE, register, 1));
             code.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0));
-            if (cast) code.add(new ImmutableInstruction21c(Opcode.CHECK_CAST, 0, new ImmutableTypeReference("Lp/pyy;")));
+            if (cast) code.add(new ImmutableInstruction21c(Opcode.CHECK_CAST, 0, new ImmutableTypeReference("Lp/yxz;")));
         }
         return code;
     }

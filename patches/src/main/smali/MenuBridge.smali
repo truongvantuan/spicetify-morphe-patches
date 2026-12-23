@@ -77,13 +77,11 @@
 # MenuAction hands to ExtensionMenus with p1 as the menu's target, for MenuAction's menu p2. Callers
 # catch what it throws.
 # Lp/v5o; takes exactly one title (the String, with titleRes null) and one icon. Its action is new
-# Lp/u5o;(new Lp/kui0;(1), null, vgn, MenuAction, 0x12), built through the synthetic constructor like
-# Spotify's own items (Lp/mam1;->c): mask 0x12 gives the default wgn and the empty map, and vgn, which
-# only feeds analytics, can't be null.
-# vgn is always new Lp/s5o;(Lp/oag1;->Z, Lp/oag1;->I0), the pair that Lp/mam1;->c gives songdna_about.
-# It logs a tap as a constant ui_navigate hit to spotify:internal:songdna:about, with no entity of ours.
-# Copying another item's vgn would log whatever that item logs: in the artist menu, the first item's
-# is a follow or unfollow of that artist.
+# Lp/u5o;(new Lp/j5o;(1), null, vgn, MenuAction, null, 0x12), built through the synthetic constructor
+# like Spotify's own items (Lp/m281;->a): mask 0x12 gives the default wgn and the empty map, and vgn,
+# which only feeds analytics, can't be null.
+# vgn is a pair of valid static analytics handlers from Lp/kwq0; using our own MenuAction as the click
+# callback keeps taps on the Spicetify item from logging or acting as a native item.
 # 13 locals keep p0 to p2 at v13 to v15, where non-range invokes can reach them; p3 is v16.
 .method public static item([Ljava/lang/String;Ljava/lang/Object;ILp/vc00;)Lp/v5o;
     .locals 13
@@ -103,20 +101,21 @@
     sget-object p3, Lp/cc00;->c:Lp/cc00;
     :icon
 
-    # v0 the action, built from v0 to v5: this, category, wgn, analytics, function, default mask.
+    # v0 the action, built from v0 to v6: this, style, category, analytics, function, map, default mask.
     new-instance v0, Lp/u5o;
-    new-instance v1, Lp/kui0;
+    new-instance v1, Lp/j5o;
     const/4 v2, 0x1
-    invoke-direct {v1, v2}, Lp/kui0;-><init>(I)V
+    invoke-direct {v1, v2}, Lp/j5o;-><init>(I)V
     const/4 v2, 0x0
     new-instance v3, Lp/s5o;
-    sget-object v6, Lp/oag1;->Z:Lp/oag1;
-    sget-object v7, Lp/oag1;->I0:Lp/oag1;
+    sget-object v6, Lp/kwq0;->t:Lp/kwq0;
+    sget-object v7, Lp/kwq0;->X:Lp/kwq0;
     invoke-direct {v3, v6, v7}, Lp/s5o;-><init>(Lp/ms60;Lp/ms60;)V
     new-instance v4, Lapp/spicetify/extension/spotify/extensions/nativebridge/MenuAction;
     invoke-direct {v4, v9, p1, p2}, Lapp/spicetify/extension/spotify/extensions/nativebridge/MenuAction;-><init>(Ljava/lang/String;Ljava/lang/Object;I)V
-    const/16 v5, 0x12
-    invoke-direct/range {v0 .. v5}, Lp/u5o;-><init>(Lp/j0w1;Lp/t5o;Lp/s5o;Lp/at60;I)V
+    const/4 v5, 0x0
+    const/16 v6, 0x12
+    invoke-direct/range {v0 .. v6}, Lp/u5o;-><init>(Lp/j0w1;Lp/t5o;Lp/s5o;Lp/at60;Ljava/util/Map;I)V
     move-object v12, v0
 
     # Menu item ids must be unique, since Compose keys on them.

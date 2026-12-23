@@ -475,15 +475,14 @@ final class Esperanto {
     /**
      * As {@link #playlistGet}, for listing what a list holds, not what to play: hidden and unplayable
      * songs stay in, each item says when it was added, and the list its name and whether the user can
-     * add to it ({@code owned_by_self}, {@code allows.insert}).
+     * add to it ({@code owned_by_self}, {@code user_capabilities.can_edit_items}).
      */
     static byte[] playlistContents(String uri, int start, int length) {
-        Wire.Writer allows = new Wire.Writer();
-        allows.bool(1, true);
         Wire.Writer playlist = new Wire.Writer();
         playlist.bool(3, true);
         playlist.bool(19, true);
-        playlist.message(35, allows);
+        playlist.bool(41, true); // base_permission
+        playlist.bool(42, true); // user_capabilities
         playlist.bool(49, true);
         Wire.Writer item = new Wire.Writer();
         item.bool(1, true);
@@ -599,6 +598,8 @@ final class Esperanto {
         String name;
         /** Whether the user can add to it, or null without a name. Only {@link #playlistContents} asks. */
         Boolean editable;
+        /** The user's playlist capabilities answer, when the response carried one. */
+        Boolean capabilitiesEditable;
     }
 
     /** A playlist's {@code User}: their spotify: address, username and display name, each possibly null. */
@@ -640,6 +641,7 @@ final class Esperanto {
         }
         if (data != null) {
             readPlaylistData(data, page);
+            if (page.name != null && page.capabilitiesEditable != null) page.editable = page.capabilitiesEditable;
         }
         return page;
     }
@@ -671,6 +673,9 @@ final class Esperanto {
                 case 6:
                     page.loading = data.varint() != 0;
                     break;
+                case 24:
+                    readPlaylistCapabilities(data.message(), page);
+                    break;
                 default:
                     data.skip();
             }
@@ -700,6 +705,17 @@ final class Esperanto {
             page.uris.add(uri);
             page.addedAt.add(added);
             page.addedBy.add(addedBy);
+        }
+    }
+
+    /** {@code Capabilities{5 can_edit_items}} from the playlist response's {@code user_capabilities}. */
+    private static void readPlaylistCapabilities(Wire.Reader capabilities, PlaylistPage page) throws IOException {
+        while (capabilities.next()) {
+            if (capabilities.field() == 5) {
+                page.capabilitiesEditable = capabilities.varint() != 0;
+            } else {
+                capabilities.skip();
+            }
         }
     }
 

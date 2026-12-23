@@ -223,13 +223,13 @@ class VerifySettingsDexTest {
                                                                 ((ReferenceInstruction)
                                                                                 c.get(startup(c)))
                                                                         .getReference()))));
-        reject("missing append", () -> mutate("Lp/pb2;", "create", c -> c.remove(append(c))));
+        reject("missing append", () -> mutate("Lp/pb2;", "a", c -> c.remove(append(c))));
         reject(
                 "duplicate append",
                 () ->
                         mutate(
                                 "Lp/pb2;",
-                                "create",
+                                "a",
                                 c -> {
                                     int n = append(c);
                                     c.add(n, c.get(n));
@@ -239,7 +239,7 @@ class VerifySettingsDexTest {
                 () ->
                         mutate(
                                 "Lp/pb2;",
-                                "create",
+                                "a",
                                 c -> {
                                     int n = append(c);
                                     c.set(
@@ -257,13 +257,13 @@ class VerifySettingsDexTest {
                 () ->
                         mutate(
                                 "Lp/pb2;",
-                                "create",
+                                "a",
                                 c -> {
                                     int n = append(c);
                                     c.add(n + 1, new ImmutableInstruction10x(Opcode.NOP));
                                 }));
-        reject("missing settings root save", () -> mutate("Lp/pb2;", "create", c -> c.remove(save(c))));
-        reject("settings root saved from the wrong register", () -> mutate("Lp/pb2;", "create",
+        reject("missing settings root save", () -> mutate("Lp/pb2;", "a", c -> c.remove(save(c))));
+        reject("settings root saved from the wrong register", () -> mutate("Lp/pb2;", "a",
                 c -> c.set(save(c), new ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 44, 1))));
         reject(
                 "capability mismatch",
@@ -324,7 +324,7 @@ class VerifySettingsDexTest {
         reject("missing home chip callbacks",
                 () -> VerifySettingsDex.classes.remove(VerifySettingsDex.EXTENSIONS + "HomeChips;"));
         reject("missing Home pins plan", () -> VerifySettingsDex.classes.remove(VerifySettingsDex.HOME + "HomePins;"));
-        reject("missing native renderer", () -> VerifySettingsDex.classes.remove("Lp/fhj0;"));
+        reject("missing native renderer", () -> VerifySettingsDex.classes.remove("Lp/naq;"));
         reject(
                 "missing navigator method",
                 () -> {

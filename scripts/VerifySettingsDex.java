@@ -260,13 +260,13 @@ class VerifySettingsDex {
                     }
                     if (call(i, BRIDGE + "SettingsBridge;", "append")) {
                         append++;
-                        // The settings root (v0 after its cast) is kept in v44 and the rows array (v0)
-                        // moved to v45, so the pair is a register range.
+                        // The settings root (v0 after its cast) is kept in v44. The root rows array is
+                        // moved to v45, passed with the root as a register range, and returned to v0.
                         require(
                                 c.getType().equals("Lp/pb2;")
-                                        && m.getName().equals("create")
+                                        && m.getName().equals("a")
                                         && m.getParameterTypes().isEmpty()
-                                        && m.getReturnType().equals("Lp/lba1;")
+                                        && m.getReturnType().equals("Lp/rkc1;")
                                         && i.getOpcode() == Opcode.INVOKE_STATIC_RANGE
                                         && i instanceof RegisterRangeInstruction r
                                         && r.getRegisterCount() == 2
@@ -282,42 +282,48 @@ class VerifySettingsDex {
                                         && code.get(n - 1).getOpcode() == Opcode.MOVE_OBJECT_FROM16
                                         && code.get(n - 1) instanceof TwoRegisterInstruction copy
                                         && copy.getRegisterA() == 45
-                                        && copy.getRegisterB() == 0,
-                                "Append must be given the rows array from v0");
+                                        && copy.getRegisterB() != 45
+                                        && copy.getRegisterB() != 44,
+                                "Append must be given the rows array from its register in v45");
+                        int returned = ((TwoRegisterInstruction) code.get(n - 1)).getRegisterB();
                         require(
                                 n + 2 < code.size()
                                         && code.get(n + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
-                                        && ((OneRegisterInstruction) code.get(n + 1)).getRegisterA() == 0
+                                        && ((OneRegisterInstruction) code.get(n + 1)).getRegisterA() == returned
                                         && code.get(n + 2).getOpcode() == Opcode.INVOKE_STATIC
                                         && ref(code.get(n + 2))
-                                                .equals("Lp/kg6;->E0([Ljava/lang/Object;)Ljava/util/List;")
+                                                .equals("Lp/kg6;->Q0([Ljava/lang/Object;)Ljava/util/List;")
                                         && code.get(n + 2) instanceof FiveRegisterInstruction rows
                                         && rows.getRegisterCount() == 1
-                                        && rows.getRegisterC() == 0,
-                                "Append must return the rows array to the original za6.E0 call");
-                        int saved = -1;
-                        for (int k = 0; k < n; k++) {
-                            if (code.get(k).getOpcode() == Opcode.MOVE_OBJECT_FROM16
-                                    && code.get(k) instanceof TwoRegisterInstruction save
-                                    && save.getRegisterA() == 44) {
-                                require(saved < 0, "The settings root must be saved once");
-                                saved = k;
-                            }
-                        }
-                        require(
-                                saved >= 1
-                                        && ((TwoRegisterInstruction) code.get(saved)).getRegisterB() == 0
-                                        && code.get(saved - 1).getOpcode() == Opcode.CHECK_CAST
-                                        && ref(code.get(saved - 1)).equals("Lp/w2s;")
-                                        && ((OneRegisterInstruction) code.get(saved - 1)).getRegisterA() == 0,
-                                "The settings root must be saved from v0 right after its cast");
+                                        && rows.getRegisterC() == returned,
+                                "Append must return the rows array to the original kg6.Q0 call");
                     }
                 }
             }
         }
         require(
                 startup == 1 && append == 1,
-                "Expected exactly one startup and append hook; found " + startup + "/" + append);
+                "Expected exactly one startup and one append hook; found " + startup + "/" + append);
+        int saved = 0;
+        for (var c : classes.values()) {
+            for (var m : c.getMethods()) {
+                if (m.getImplementation() == null || !c.getType().equals("Lp/pb2;") || !m.getName().equals("a")
+                        || !m.getParameterTypes().isEmpty() || !m.getReturnType().equals("Lp/rkc1;")) continue;
+                var code = code(m);
+                for (int k = 1; k < code.size(); k++) {
+                    if (code.get(k).getOpcode() == Opcode.MOVE_OBJECT_FROM16
+                            && code.get(k) instanceof TwoRegisterInstruction save
+                            && save.getRegisterA() == 44
+                            && code.get(k - 1).getOpcode() == Opcode.CHECK_CAST
+                            && ref(code.get(k - 1)).equals("Lp/w2s;")) {
+                        require(save.getRegisterB() == 0,
+                                "The settings root must be saved from v0 right after its cast");
+                        saved++;
+                    }
+                }
+            }
+        }
+        require(saved == 1, "Expected exactly one settings root save after its cast; found " + saved);
         for (var required :
                 List.of(
                         named(

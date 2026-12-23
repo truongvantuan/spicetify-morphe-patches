@@ -1,6 +1,6 @@
 package com.spotify.casita.v1.resolved;
 
 public final class Section {
-    private final int featureTypeCase_;
-    public Section(int kind) { featureTypeCase_ = kind; }
+    private final int b;
+    public Section(int kind) { b = kind; }
 }

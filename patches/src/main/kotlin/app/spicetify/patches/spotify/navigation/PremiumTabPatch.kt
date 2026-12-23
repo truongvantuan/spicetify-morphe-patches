@@ -35,13 +35,13 @@ val premiumTabPatch = bytecodePatch(
             }
         }
 
-        val method = mutableClassDefBy("Lp/djm0;").methods.single {
+        val method = mutableClassDefBy("Lp/eer0;").methods.single {
             it.name == "invoke" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/Object;"
         }
         val instructions = method.implementation!!.instructions.toList()
         val matches = instructions.indices.filter { index ->
             val reference = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
-            reference?.definingClass == "Lp/d111;" && reference.name == "b" &&
+            reference?.definingClass == "Lp/d111;" && reference.name == "c" &&
                 reference.parameterTypes.isEmpty() && reference.returnType == "Z"
         }
         if (matches.size != 1 || instructions.getOrNull(matches.single() + 1)?.opcode != Opcode.MOVE_RESULT) {

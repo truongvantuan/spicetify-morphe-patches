@@ -14,11 +14,11 @@ class VerifyAdsDex {
     static final String HELPER = "Lapp/spicetify/extension/spotify/ads/BrandAds;";
     static final String PLAYER_HELPER = "Lapp/spicetify/extension/spotify/ads/PlayerAdCards;";
     static final String INSTALLED = "Lapp/spicetify/extension/spotify/settings/InstalledPatches;";
-    static final Map<String, String> CALLERS = Map.of("Lp/wt90;", "invoke", "Lp/w2s;", "z", "Lp/ad81;", "a");
+    static final Map<String, String> CALLERS = Map.of("Lp/wt90;", "invoke", "Lp/w2s;", "o", "Lp/ad81;", "a");
     static final String BROWSE_CALLER = "Lp/ad81;";
     static final String IMAGE_AD_CALLER = "Lp/lqi1;";
     static final String EMBEDDED_AD_OWNER = "Lp/zdw;";
-    static final String EMBEDDED_AD_METHOD = "k";
+    static final String EMBEDDED_AD_METHOD = "i";
     static final List<String> MODELS = List.of("Lp/ebc0;",
             "Lcom/spotify/casita/v1/resolved/Section;", "Lcom/spotify/browsita/v1/resolved/Section;",
             "Lcom/spotify/casita/v1/resolved/HomeStructure;", "Lcom/spotify/browsita/v1/resolved/BrowseStructure;");
@@ -78,13 +78,12 @@ class VerifyAdsDex {
                 require(enabled && method.getName().equals(CALLERS.get(cls.getType())) && seen.add(cls.getType()),
                         "Unexpected or duplicate brand-ad caller");
                 boolean browse = cls.getType().equals(BROWSE_CALLER);
-                String getter = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;->o()Lp/ebc0;"
-                        : "Lcom/spotify/casita/v1/resolved/HomeStructure;->p()Lp/ebc0;";
-                require(index >= 2 && index + 1 < code.size()
-                        && code.get(index - 2).getOpcode() == Opcode.INVOKE_VIRTUAL
-                        && reference(code.get(index - 2)).equals(getter)
-                        && code.get(index - 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
-                        "Brand-ad hook must follow the native section getter");
+                String field = browse ? "Lcom/spotify/browsita/v1/resolved/BrowseStructure;->a:Lp/ebc0;"
+                        : "Lcom/spotify/casita/v1/resolved/HomeStructure;->a:Lp/ebc0;";
+                require(index >= 1 && index + 1 < code.size()
+                        && code.get(index - 1).getOpcode() == Opcode.IGET_OBJECT
+                        && reference(code.get(index - 1)).equals(field),
+                        "Brand-ad hook must follow the native section field");
                 int register = ((OneRegisterInstruction) code.get(index - 1)).getRegisterA();
                 require(target.getName().equals(browse ? "browse" : "home")
                         && target.getParameterTypes().equals(List.of("Ljava/util/List;"))
@@ -137,20 +136,23 @@ class VerifyAdsDex {
                 hooks++;
                 require(enabled && cls.getType().equals(IMAGE_AD_CALLER) && method.getName().equals("invoke")
                         && method.getParameterTypes().equals(List.of("Ljava/lang/Object;"))
-                        && reference(code.get(index)).equals(PLAYER_HELPER + "->showImageBrandAd(Z)Z")
+                        && reference(code.get(index)).equals(PLAYER_HELPER + "->showImageBrandAdSection(I)I")
                         && index >= 2 && index + 2 < code.size()
-                        && code.get(index - 2).getOpcode() == Opcode.INVOKE_VIRTUAL
-                        && reference(code.get(index - 2)).equals("Lcom/spotify/scrollsita/v1/Section;->b0()Z")
-                        && code.get(index - 1).getOpcode() == Opcode.MOVE_RESULT
+                        && code.get(index - 2).getOpcode() == Opcode.IGET
+                        && reference(code.get(index - 2)).equals("Lcom/spotify/scrollsita/v1/Section;->b:I")
+                        && code.get(index - 1).getOpcode() == Opcode.CONST_16
+                        && ((NarrowLiteralInstruction) code.get(index - 1)).getNarrowLiteral() == 30
                         && code.get(index).getOpcode() == Opcode.INVOKE_STATIC_RANGE
                         && code.get(index) instanceof RegisterRangeInstruction call
                         && call.getRegisterCount() == 1
-                        && call.getStartRegister() == ((OneRegisterInstruction) code.get(index - 1)).getRegisterA()
+                        && call.getStartRegister() == ((OneRegisterInstruction) code.get(index - 2)).getRegisterA()
                         && code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT
                         && ((OneRegisterInstruction) code.get(index + 1)).getRegisterA() == call.getStartRegister()
-                        && code.get(index + 2).getOpcode() == Opcode.IF_EQZ
-                        && ((OneRegisterInstruction) code.get(index + 2)).getRegisterA() == call.getStartRegister(),
-                        "Player-ad hook must feed the image-brand-ad null branch");
+                        && code.get(index + 2).getOpcode() == Opcode.IF_NE
+                        && code.get(index + 2) instanceof TwoRegisterInstruction branch
+                        && branch.getRegisterA() == call.getStartRegister()
+                        && branch.getRegisterB() == ((OneRegisterInstruction) code.get(index - 1)).getRegisterA(),
+                        "Player-ad hook must feed the image-brand-ad section case branch");
             }
         }
         require(hooks == (enabled ? 1 : 0), "Missing or duplicate player-ad hook");

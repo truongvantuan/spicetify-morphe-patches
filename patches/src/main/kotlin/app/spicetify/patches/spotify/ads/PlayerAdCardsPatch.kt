@@ -11,8 +11,10 @@ import app.spicetify.patches.spotify.settings.enableSetting
 import app.spicetify.patches.spotify.settings.settingsPatch
 import app.spicetify.patches.spotify.spotifyCompatibility
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import java.util.Properties
 
 @Suppress("unused")
@@ -41,39 +43,48 @@ val playerAdCardsPatch = bytecodePatch(
             it.name == "invoke" && it.parameterTypes == listOf("Ljava/lang/Object;")
         }
         val instructions = method.implementation!!.instructions.toList()
-        val getter = "Lcom/spotify/scrollsita/v1/Section;->b0()Z"
-        val matches = instructions.indices.filter {
-            (instructions[it] as? ReferenceInstruction)?.reference.toString() == getter
+        val sectionCase = instructions.indices.singleOrNull { index ->
+            val read = instructions[index]
+            if (read.opcode != Opcode.IGET) return@singleOrNull false
+            val field = (read as? ReferenceInstruction)?.reference?.toString()
+            val count = instructions.getOrNull(index + 1)
+            val branch = instructions.getOrNull(index + 2)
+            field == "Lcom/spotify/scrollsita/v1/Section;->b:I" &&
+                count?.opcode == Opcode.CONST_16 &&
+                (count as? NarrowLiteralInstruction)?.narrowLiteral == 30 &&
+                branch?.opcode == Opcode.IF_NE &&
+                (branch as? TwoRegisterInstruction)?.let {
+                    it.registerA == (read as OneRegisterInstruction).registerA &&
+                        it.registerB == (count as OneRegisterInstruction).registerA
+                } == true
+        } ?: throw PatchException("Expected one Now Playing image-ad section case in Lp/lqi1;->invoke.")
+        val sectionRegister = (instructions[sectionCase] as OneRegisterInstruction).registerA
+        val countRegister = (instructions[sectionCase + 1] as OneRegisterInstruction).registerA
+        val branch = instructions[sectionCase + 2] as TwoRegisterInstruction
+        if (branch.registerA != sectionRegister || branch.registerB != countRegister) {
+            throw PatchException("Now Playing image-ad branch changed its section register.")
         }
-        if (matches.size != 1 || instructions.getOrNull(matches.single() + 1)?.opcode != Opcode.MOVE_RESULT
-            || instructions.getOrNull(matches.single() + 2)?.opcode != Opcode.IF_EQZ
-        ) {
-            throw PatchException("Expected one Now Playing image-ad mapper in Lp/lqi1;->invoke.")
-        }
-        val result = matches.single() + 1
-        val register = (instructions[result] as OneRegisterInstruction).registerA
-        if ((instructions[result + 1] as OneRegisterInstruction).registerA != register) {
-            throw PatchException("Now Playing image-ad branch changed its result register.")
-        }
-        method.addInstructions(result + 1, """
-            invoke-static/range {v$register .. v$register}, Lapp/spicetify/extension/spotify/ads/PlayerAdCards;->showImageBrandAd(Z)Z
-            move-result v$register
+        // When hidden, an invalid section case makes the first IF_NE skip to the next section, the same
+        // null image-ad path the old boolean mapper took. With ads shown the section stays untouched.
+        method.addInstructions(sectionCase + 2, """
+            invoke-static/range {v$sectionRegister .. v$sectionRegister}, Lapp/spicetify/extension/spotify/ads/PlayerAdCards;->showImageBrandAdSection(I)I
+            move-result v$sectionRegister
         """.trimIndent())
 
         val embeddedAd = mutableClassDefBy("Lp/zdw;").methods.single {
-            it.name == "k" && it.returnType == "Z"
+            it.name == "i" && it.returnType == "Z"
                 && it.parameterTypes == listOf("Lcom/spotify/player/model/ContextTrack;")
         }
         val first = embeddedAd.getInstruction(0)
         if (first.opcode != Opcode.IGET_OBJECT
             || (first as ReferenceInstruction).reference.toString() != "Lp/zdw;->b:Ljava/lang/Object;"
         ) {
-            throw PatchException("Expected the Now Playing embedded-ad predicate in Lp/zdw;->k.")
+            throw PatchException("Expected the Now Playing embedded-ad predicate in Lp/zdw;->i.")
         }
         // The early return writes v0 before the body runs, so it must be a local, not a parameter.
         val parameterRegisters = embeddedAd.parameterTypes.sumOf { if (it == "J" || it == "D") 2 else 1 } + 1
         if (embeddedAd.implementation!!.registerCount <= parameterRegisters) {
-            throw PatchException("Lp/zdw;->k has no free register for its hook.")
+            throw PatchException("Lp/zdw;->i has no free register for its hook.")
         }
         embeddedAd.addInstructionsWithLabels(0, """
             invoke-static {}, Lapp/spicetify/extension/spotify/ads/PlayerAdCards;->showEmbeddedAd()Z

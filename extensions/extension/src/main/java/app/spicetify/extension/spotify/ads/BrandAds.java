@@ -9,11 +9,11 @@ public final class BrandAds {
     private BrandAds() {}
 
     public static List<?> home(List<?> sections) {
-        return filter(sections, "com.spotify.casita.v1.resolved.Section", "featureTypeCase_", 20, 21);
+        return filter(sections, "com.spotify.casita.v1.resolved.Section", "b", 20, 21);
     }
 
     public static List<?> browse(List<?> sections) {
-        return filter(sections, "com.spotify.browsita.v1.resolved.Section", "sectionTypeCase_", 6, 6);
+        return filter(sections, "com.spotify.browsita.v1.resolved.Section", "b", 6, 6);
     }
 
     private static List<?> filter(List<?> sections, String type, String discriminator, int first, int second) {

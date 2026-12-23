@@ -11,7 +11,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 class VerifyNavigationDex {
     static final String SETTINGS = "Lapp/spicetify/extension/spotify/settings/PatchSettings;";
     static final String INSTALLED = "Lapp/spicetify/extension/spotify/settings/InstalledPatches;";
-    static final String CONSUMER = "Lp/djm0;";
+    static final String CONSUMER = "Lp/eer0;";
     static final String FLAG_OWNER = "Lp/d111;";
 
     static void require(boolean condition, String message) {
@@ -92,7 +92,7 @@ class VerifyNavigationDex {
                             && method.getParameterTypes().isEmpty() && method.getReturnType().equals("Ljava/lang/Object;"),
                             "Navigation hook is outside the verified flag consumer");
                     require(index >= 2 && index + 2 < code.size(), "Incomplete navigation hook");
-                    require(methodRef(code.get(index - 2), FLAG_OWNER, "b", List.of(), "Z")
+                    require(methodRef(code.get(index - 2), FLAG_OWNER, "c", List.of(), "Z")
                             && code.get(index - 2).getOpcode() == Opcode.INVOKE_VIRTUAL
                             && code.get(index - 1).getOpcode() == Opcode.MOVE_RESULT,
                             "Navigation hook must consume the original Premium tab flag");
