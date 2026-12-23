@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.1...v1.5.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* finish Spotify 9.2.10.3040 patch port ([7045ed7](https://github.com/truongvantuan/spicetify-morphe-patches/commit/7045ed7392d666246da41dff4e348c97f03a847d))
+
 ## [1.5.1](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.0...v1.5.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
