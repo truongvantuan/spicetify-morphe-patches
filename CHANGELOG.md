@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.2...v1.5.3) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* accept Spotify 9.2.10 settings root renderer tag ([bcaaa5e](https://github.com/truongvantuan/spicetify-morphe-patches/commit/bcaaa5e52a491fea8deaab0c3737db29e2acb8a4))
+
 ## [1.5.2](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.1...v1.5.2) (2026-12-23)
 
 ### 🐛 Bug Fixes
