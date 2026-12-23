@@ -26,7 +26,8 @@
     if-eqz v1, :invalid
     check-cast v0, Lp/fuh0;
     iget-byte v1, v0, Lp/fuh0;->a:B
-    if-nez v1, :invalid
+    const/4 v2, 0x6
+    if-ne v1, v2, :invalid
     iget-object v10, v0, Lp/fuh0;->b:Ljava/lang/Object;
     check-cast v10, Landroid/app/Activity;
     iget-object v0, v0, Lp/fuh0;->d:Ljava/lang/Object;
