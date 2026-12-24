@@ -1,3 +1,9 @@
+## [1.5.5](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.4...v1.5.5) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* cast filtered video-ad format for Android verifier ([cf4530a](https://github.com/truongvantuan/spicetify-morphe-patches/commit/cf4530abd79c350eb2bdbfdd9ec21e4012fd4613))
+
 ## [1.5.4](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.3...v1.5.4) (2026-12-24)
 
 ### 🐛 Bug Fixes
