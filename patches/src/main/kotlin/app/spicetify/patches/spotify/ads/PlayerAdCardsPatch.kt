@@ -115,6 +115,7 @@ val playerAdCardsPatch = bytecodePatch(
         videoFormat.addInstructions(videoReturn, """
             invoke-static {v$videoRegister}, $PLAYER_ADS->filterVideoAd(Ljava/lang/Object;)Ljava/lang/Object;
             move-result-object v$videoRegister
+            check-cast v$videoRegister, Lp/h2z0;
         """.trimIndent())
 
         // GetAds responses from every ad slot converge at Lp/ux0;->c. Empty the ad list on both

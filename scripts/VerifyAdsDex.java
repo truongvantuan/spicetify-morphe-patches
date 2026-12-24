@@ -210,9 +210,9 @@ class VerifyAdsDex {
     static boolean isVideoAdHook(ClassDef cls, Method method, List<Instruction> code, int index) {
         if (!cls.getType().equals("Lp/pu0;") || !method.getName().equals("b")
                 || !method.getParameterTypes().equals(List.of("Lp/np0;", "Ljava/util/List;"))
-                || !method.getReturnType().equals("Lp/h2z0;") || index != code.size() - 3
+                || !method.getReturnType().equals("Lp/h2z0;") || index != code.size() - 4
                 || !reference(code.get(index)).equals(PLAYER_HELPER + "->filterVideoAd(Ljava/lang/Object;)Ljava/lang/Object;")) return false;
-        return isForwardedResult(code, index);
+        return isForwardedResult(code, index, "Lp/h2z0;");
     }
 
     static boolean isGetAdsHook(ClassDef cls, Method method, List<Instruction> code, int index) {
@@ -224,15 +224,27 @@ class VerifyAdsDex {
         return isForwardedResult(code, index);
     }
 
-    /** invoke-static {vR}, helper(Object)Object; move-result-object vR; return-object vR */
+    /** invoke-static {vR}, helper(Object)Object; move-result-object vR; [check-cast vR, T;] return-object vR */
     static boolean isForwardedResult(List<Instruction> code, int index) {
+        return isForwardedResult(code, index, null);
+    }
+
+    static boolean isForwardedResult(List<Instruction> code, int index, String castType) {
         if (code.get(index).getOpcode() != Opcode.INVOKE_STATIC
                 || !(code.get(index) instanceof FiveRegisterInstruction call) || call.getRegisterCount() != 1) return false;
         int register = call.getRegisterC();
-        return code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT
-                && ((OneRegisterInstruction) code.get(index + 1)).getRegisterA() == register
-                && code.get(index + 2).getOpcode() == Opcode.RETURN_OBJECT
-                && ((OneRegisterInstruction) code.get(index + 2)).getRegisterA() == register;
+        int next = index + 1;
+        if (next >= code.size() || code.get(next).getOpcode() != Opcode.MOVE_RESULT_OBJECT
+                || ((OneRegisterInstruction) code.get(next)).getRegisterA() != register) return false;
+        if (castType != null) {
+            next++;
+            if (next >= code.size() || code.get(next).getOpcode() != Opcode.CHECK_CAST
+                    || ((OneRegisterInstruction) code.get(next)).getRegisterA() != register
+                    || !reference(code.get(next)).equals(castType)) return false;
+        }
+        next++;
+        return next < code.size() && code.get(next).getOpcode() == Opcode.RETURN_OBJECT
+                && ((OneRegisterInstruction) code.get(next)).getRegisterA() == register;
     }
 
     static boolean isPlaybackGate(ClassDef cls, Method method, List<Instruction> code, int index) {
@@ -292,6 +304,13 @@ class VerifyAdsDex {
                 require(index + 1 < code.size() && code.get(index + 1).getOpcode() == Opcode.MOVE_RESULT_OBJECT,
                         "Ad hook is not followed by its result move");
                 index++;
+                if (helperName.equals("filterVideoAd")) {
+                    require(index + 1 < code.size()
+                            && code.get(index + 1).getOpcode() == Opcode.CHECK_CAST
+                            && reference(code.get(index + 1)).equals("Lp/h2z0;"),
+                            "Video-ad hook is not followed by its return-type cast");
+                    index++;
+                }
                 continue;
             }
             out.add(instruction);

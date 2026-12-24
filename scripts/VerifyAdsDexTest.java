@@ -5,6 +5,7 @@ import com.android.tools.smali.dexlib2.immutable.*;
 import com.android.tools.smali.dexlib2.immutable.instruction.*;
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference;
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference;
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableTypeReference;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -13,7 +14,7 @@ class VerifyAdsDexTest {
     enum PlayerChange { NONE, OPCODE, ARGUMENT, RESULT, BRANCH, GETTER, CASE, CAPABILITY, CAPABILITY_ACCESS,
         EMBEDDED_MISSING, EMBEDDED_OWNER, EMBEDDED_LITERAL, EMBEDDED_BRANCH, EMBEDDED_ORIGINAL,
         EMBEDDED_REGISTER, EMBEDDED_ARGUMENT, EMBEDDED_DUPLICATE, EMBEDDED_RETURN, EMBEDDED_PARAM }
-    enum PlaybackChange { NONE, VIDEO_MISSING, VIDEO_DUPLICATE, VIDEO_OPCODE, VIDEO_RESULT, VIDEO_RETURN, VIDEO_OWNER,
+    enum PlaybackChange { NONE, VIDEO_MISSING, VIDEO_DUPLICATE, VIDEO_OPCODE, VIDEO_RESULT, VIDEO_CAST, VIDEO_CAST_REGISTER, VIDEO_RETURN, VIDEO_OWNER,
         GETADS_MISSING, GETADS_DUPLICATE, GETADS_RESULT, GETADS_RETURN, STREAM_MISSING, STREAM_BRANCH, STREAM_UNIT,
         STREAM_OWNER, INTERRUPTING_MISSING, INTERRUPTING_DUPLICATE, INTERRUPTING_RETURN,
         INSTREAM_MISSING, INSTREAM_DUPLICATE, INSTREAM_BRANCH, INSTREAM_RETURN, INSTREAM_OWNER }
@@ -72,6 +73,8 @@ class VerifyAdsDexTest {
                     1, 0, 0, 0, 0, 0, new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "filterVideoAd",
                     List.of("Ljava/lang/Object;"), "Ljava/lang/Object;")));
             video.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, change == PlaybackChange.VIDEO_RESULT ? 1 : 0));
+            video.add(new ImmutableInstruction21c(Opcode.CHECK_CAST, change == PlaybackChange.VIDEO_CAST_REGISTER ? 1 : 0,
+                    new ImmutableTypeReference(change == PlaybackChange.VIDEO_CAST ? "Ljava/lang/Object;" : "Lp/h2z0;")));
             video.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, change == PlaybackChange.VIDEO_RETURN ? 1 : 0));
             if (change == PlaybackChange.VIDEO_DUPLICATE) video.addAll(0, List.of(
                     new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 0, 0, 0, 0, 0,
