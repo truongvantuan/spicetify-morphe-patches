@@ -1,3 +1,9 @@
+## [1.5.4](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.3...v1.5.4) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* suppress playback and fullscreen video ads ([4740d23](https://github.com/truongvantuan/spicetify-morphe-patches/commit/4740d2364d3818b1eb3aba11c721aea67521541a))
+
 ## [1.5.3](https://github.com/truongvantuan/spicetify-morphe-patches/compare/v1.5.2...v1.5.3) (2026-12-23)
 
 ### 🐛 Bug Fixes

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "patches": [
     {
       "name": "Clean sharing links",
@@ -126,7 +126,7 @@
     },
     {
       "name": "Hide player ad cards",
-      "description": "Hides image brand-ad cards and embedded ad pages in Now Playing. Does not suppress audio ads or other player overlays. Experimental.",
+      "description": "Hides image brand-ad cards, embedded ad pages, video ads, and interrupting ads in Now Playing and playback. Does not hide Home and Browse brand ads. Experimental.",
       "default": true,
       "category": null,
       "dependencies": [
