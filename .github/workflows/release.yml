@@ -29,6 +29,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -42,18 +43,14 @@ jobs:
       - name: Test and build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew :extensions:extension:testDebugUnitTest :extensions:extension:lintDebug :patches:test buildAndroid --no-daemon
+        run: ./gradlew :extensions:extension:testDebugUnitTest :extensions:extension:lintDebug :patches:test
 
-      - name: Test device check safeguards
-        run: python3 scripts/test-device-check.py
+      - name: Test helper scripts
+        run: |
+          python3 scripts/test-device-check.py
+          python3 scripts/test-verify-artifact.py
 
-      - name: Test artifact checker manifest rule
-        run: python3 scripts/test-verify-artifact.py
-
-      - name: Remove bundles built before version selection
-        run: rm -f patches/build/libs/patches-*.mpp
-
-      # Semantic release runs its own Gradle build command.
+      # Semantic release runs its own Gradle build command for the versioned bundle.
       - name: Release
         if: github.ref_name == 'main'
         uses: cycjimmy/semantic-release-action@v6

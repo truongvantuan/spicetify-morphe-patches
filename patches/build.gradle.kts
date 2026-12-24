@@ -41,7 +41,9 @@ tasks {
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
 
-        dependsOn(build)
+        // The release pipeline already runs the tests once. Build the classes and the versioned
+        // bundle directly so the release does not rerun the whole test suite.
+        dependsOn("classes", "buildAndroid")
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")

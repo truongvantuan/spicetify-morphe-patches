@@ -13,6 +13,10 @@ class VerifyAdsDexTest {
     enum PlayerChange { NONE, OPCODE, ARGUMENT, RESULT, BRANCH, GETTER, CASE, CAPABILITY, CAPABILITY_ACCESS,
         EMBEDDED_MISSING, EMBEDDED_OWNER, EMBEDDED_LITERAL, EMBEDDED_BRANCH, EMBEDDED_ORIGINAL,
         EMBEDDED_REGISTER, EMBEDDED_ARGUMENT, EMBEDDED_DUPLICATE, EMBEDDED_RETURN, EMBEDDED_PARAM }
+    enum PlaybackChange { NONE, VIDEO_MISSING, VIDEO_DUPLICATE, VIDEO_OPCODE, VIDEO_RESULT, VIDEO_RETURN, VIDEO_OWNER,
+        GETADS_MISSING, GETADS_DUPLICATE, GETADS_RESULT, GETADS_RETURN, STREAM_MISSING, STREAM_BRANCH, STREAM_UNIT,
+        STREAM_OWNER, INTERRUPTING_MISSING, INTERRUPTING_DUPLICATE, INTERRUPTING_RETURN,
+        INSTREAM_MISSING, INSTREAM_DUPLICATE, INSTREAM_BRANCH, INSTREAM_RETURN, INSTREAM_OWNER }
 
     @Test void acceptsExpectedHooks() { VerifyAdsDex.verifyHooks(fixture(Change.NONE), true); }
 
@@ -45,6 +49,118 @@ class VerifyAdsDexTest {
     }
 
     @Test void acceptsNoPlayerHookWhenNotSelected() { VerifyAdsDex.verifyPlayerHooks(List.of(), false); }
+
+    @Test void acceptsExpectedPlaybackHooks() { VerifyAdsDex.verifyPlaybackHooks(playbackFixture(PlaybackChange.NONE), true); }
+
+    @Test void rejectsBrokenPlaybackHooks() {
+        for (var change : PlaybackChange.values()) if (change != PlaybackChange.NONE) {
+            assertThrows(AssertionError.class, () -> VerifyAdsDex.verifyPlaybackHooks(playbackFixture(change), true), change.name());
+        }
+    }
+
+    @Test void rejectsPlaybackHooksWhenPatchIsNotSelected() {
+        assertThrows(AssertionError.class, () -> VerifyAdsDex.verifyPlaybackHooks(playbackFixture(PlaybackChange.NONE), false));
+    }
+
+    @Test void acceptsNoPlaybackHooksWhenNotSelected() { VerifyAdsDex.verifyPlaybackHooks(List.of(), false); }
+
+    List<ImmutableClassDef> playbackFixture(PlaybackChange change) {
+        var classes = new ArrayList<ImmutableClassDef>();
+        var video = new ArrayList<Instruction>();
+        if (change != PlaybackChange.VIDEO_MISSING) {
+            video.add(new ImmutableInstruction35c(change == PlaybackChange.VIDEO_OPCODE ? Opcode.INVOKE_VIRTUAL : Opcode.INVOKE_STATIC,
+                    1, 0, 0, 0, 0, 0, new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "filterVideoAd",
+                    List.of("Ljava/lang/Object;"), "Ljava/lang/Object;")));
+            video.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, change == PlaybackChange.VIDEO_RESULT ? 1 : 0));
+            video.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, change == PlaybackChange.VIDEO_RETURN ? 1 : 0));
+            if (change == PlaybackChange.VIDEO_DUPLICATE) video.addAll(0, List.of(
+                    new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 0, 0, 0, 0, 0,
+                            new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "filterVideoAd",
+                                    List.of("Ljava/lang/Object;"), "Ljava/lang/Object;")),
+                    new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0)));
+        } else {
+            video.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0));
+        }
+        classes.add(playbackClass(change == PlaybackChange.VIDEO_OWNER ? "Lp/other;" : "Lp/pu0;", "b",
+                List.of("Lp/np0;", "Ljava/util/List;"), "Lp/h2z0;", video));
+
+        var getAds = new ArrayList<Instruction>();
+        if (change != PlaybackChange.GETADS_MISSING) {
+            int pairs = change == PlaybackChange.GETADS_DUPLICATE ? 3 : 2;
+            for (int pair = 0; pair < pairs; pair++) {
+                boolean last = pair == pairs - 1;
+                getAds.add(new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 1, 0, 0, 0, 0, 0,
+                        new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "filterGetAds",
+                                List.of("Ljava/lang/Object;"), "Ljava/lang/Object;")));
+                getAds.add(new ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT,
+                        change == PlaybackChange.GETADS_RESULT && last ? 1 : 0));
+                getAds.add(new ImmutableInstruction11x(Opcode.RETURN_OBJECT,
+                        change == PlaybackChange.GETADS_RETURN && last ? 1 : 0));
+            }
+        }
+        classes.add(playbackClass("Lp/ux0;", "c", List.of("Lp/ux0;", "Ljava/util/Map;", "Lp/zbo;"),
+                "Ljava/lang/Object;", getAds));
+
+        if (change != PlaybackChange.STREAM_MISSING) {
+            classes.add(playbackClass(change == PlaybackChange.STREAM_OWNER ? "Lp/other;" : "Lp/iee1;", "collect",
+                    List.of("Lp/ep50;", "Lp/wbo;"), "Ljava/lang/Object;",
+                    gateCode(change == PlaybackChange.STREAM_BRANCH, change == PlaybackChange.STREAM_UNIT)));
+        }
+        if (change != PlaybackChange.INTERRUPTING_MISSING) {
+            var code = gateCode(false, false);
+            if (change == PlaybackChange.INTERRUPTING_RETURN) {
+                code.set(4, new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 1));
+            }
+            classes.add(playbackClass("Lp/fhc0;", "f", List.of("Lp/wgc0;", "Lp/wbo;"), "Ljava/lang/Object;", code));
+            if (change == PlaybackChange.INTERRUPTING_DUPLICATE) {
+                classes.add(playbackClass("Lp/fhc0;", "g", List.of("Lp/wgc0;", "Lp/wbo;"),
+                        "Ljava/lang/Object;", gateCode(false, false)));
+            }
+        }
+        if (change != PlaybackChange.INSTREAM_MISSING) {
+            classes.add(playbackVoidClass(change == PlaybackChange.INSTREAM_OWNER ? "Lp/other;" : "Lp/aq0;", "start",
+                    voidGateCode(change == PlaybackChange.INSTREAM_BRANCH, change == PlaybackChange.INSTREAM_RETURN)));
+            if (change == PlaybackChange.INSTREAM_DUPLICATE) {
+                classes.add(playbackVoidClass("Lp/aq0;", "stop", voidGateCode(false, false)));
+            }
+        }
+        return classes;
+    }
+
+    List<Instruction> voidGateCode(boolean wrongBranch, boolean badReturn) {
+        return new ArrayList<>(List.of(
+                new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                        new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "hidePlaybackAds", List.of(), "Z")),
+                new ImmutableInstruction11x(Opcode.MOVE_RESULT, 0),
+                new ImmutableInstruction21t(Opcode.IF_EQZ, 0, wrongBranch ? 4 : 3),
+                new ImmutableInstruction10x(badReturn ? Opcode.NOP : Opcode.RETURN_VOID)));
+    }
+
+    ImmutableClassDef playbackVoidClass(String owner, String name, List<Instruction> code) {
+        var method = new ImmutableMethod(owner, name, List.of(), "V", 9, Set.of(), Set.of(),
+                new ImmutableMethodImplementation(1, code, List.of(), List.of()));
+        return new ImmutableClassDef(owner, 1, "Ljava/lang/Object;", List.of(), null, Set.of(), List.of(), List.of(method));
+    }
+
+    List<Instruction> gateCode(boolean wrongBranch, boolean wrongUnit) {
+        return new ArrayList<>(List.of(
+                new ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                        new ImmutableMethodReference(VerifyAdsDex.PLAYER_HELPER, "hidePlaybackAds", List.of(), "Z")),
+                new ImmutableInstruction11x(Opcode.MOVE_RESULT, 0),
+                new ImmutableInstruction21t(Opcode.IF_EQZ, 0, wrongBranch ? 4 : 5),
+                new ImmutableInstruction21c(Opcode.SGET_OBJECT, 0, new ImmutableFieldReference("Lp/n5o1;",
+                        wrongUnit ? "b" : "a", "Lp/n5o1;")),
+                new ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0),
+                new ImmutableInstruction10x(Opcode.NOP)));
+    }
+
+    ImmutableClassDef playbackClass(String owner, String name, List<String> parameters, String result, List<Instruction> code) {
+        var params = new ArrayList<ImmutableMethodParameter>();
+        for (var parameter : parameters) params.add(new ImmutableMethodParameter(parameter, Set.of(), null));
+        var method = new ImmutableMethod(owner, name, params, result, 9, Set.of(), Set.of(),
+                new ImmutableMethodImplementation(4, code, List.of(), List.of()));
+        return new ImmutableClassDef(owner, 1, "Ljava/lang/Object;", List.of(), null, Set.of(), List.of(), List.of(method));
+    }
 
     List<ImmutableClassDef> playerFixture(PlayerChange change) {
         var code = List.<Instruction>of(

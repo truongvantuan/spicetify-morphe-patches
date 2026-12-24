@@ -47,6 +47,37 @@ public class PlayerAdCardsTest {
         assertTrue(PlayerAdCards.showEmbeddedAd());
     }
 
+    @Test public void dropsVideoAdFormatWhenEnabled() {
+        Object format = new Object();
+        assertNull(PlayerAdCards.filterVideoAd(format));
+        PatchSettings.setHidePlayerAdCardsEnabled(false);
+        assertSame(format, PlayerAdCards.filterVideoAd(format));
+        assertNull(PlayerAdCards.filterVideoAd(null));
+    }
+
+    @Test public void emptiesGetAdsResponseWhenEnabled() {
+        var original = new p.ggf1("preroll", java.util.List.of("ad"));
+        Object filtered = PlayerAdCards.filterGetAds(original);
+        assertNotSame(original, filtered);
+        assertEquals("preroll", ((p.ggf1) filtered).a);
+        assertTrue(((p.ggf1) filtered).b.isEmpty());
+        assertEquals(java.util.List.of("ad"), original.b);
+        Object error = new Object();
+        assertSame(error, PlayerAdCards.filterGetAds(error));
+        assertNull(PlayerAdCards.filterGetAds(null));
+        PatchSettings.setHidePlayerAdCardsEnabled(false);
+        assertSame(original, PlayerAdCards.filterGetAds(original));
+        assertSame(original, PlayerAdCards.filterVideoAd(original));
+    }
+
+    @Test public void playbackGateFollowsTheSetting() {
+        assertTrue(PlayerAdCards.hidePlaybackAds());
+        PatchSettings.setHidePlayerAdCardsEnabled(false);
+        assertFalse(PlayerAdCards.hidePlaybackAds());
+        PatchSettings.setHidePlayerAdCardsEnabled(true);
+        assertTrue(PlayerAdCards.hidePlaybackAds());
+    }
+
     @Test
     @Config(shadows = Capabilities.class)
     public void controlPersistsAcrossActivityRecreation() {
@@ -76,7 +107,7 @@ public class PlayerAdCardsTest {
     }
 
     private Switch toggle(View view) {
-        if (view instanceof Switch && view.getContentDescription() != null && view.getContentDescription().toString().startsWith("Hide player ad cards. ")) return (Switch) view;
+        if (view instanceof Switch && view.getContentDescription() != null && view.getContentDescription().toString().startsWith("Hide player and playback ads. ")) return (Switch) view;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int index = 0; index < group.getChildCount(); index++) {

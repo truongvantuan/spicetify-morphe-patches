@@ -176,7 +176,7 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
         boolean any = false;
         List<String> ads = new ArrayList<>();
         if (InstalledPatches.hideBrandAds()) ads.add("Home and Browse");
-        if (InstalledPatches.hidePlayerAdCards()) ads.add("Now Playing");
+        if (InstalledPatches.hidePlayerAdCards()) ads.add("Now Playing and playback");
         any |= category(content, "encore_icon_ad_free_24", "Ads", ads, PAGE_ADS);
         List<String> home = new ArrayList<>();
         if (InstalledPatches.hidePremiumTab()) home.add("Premium tab");
@@ -217,8 +217,9 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
                     });
         }
         if (InstalledPatches.hidePlayerAdCards()) {
-            SpotifyStyle.toggleRow(content, "Hide player ad cards",
-                    "Hide brand-ad cards and ads that replace the cover art in Now Playing. Audio ads are unchanged.",
+            SpotifyStyle.toggleRow(content, "Hide player and playback ads",
+                    "Hide brand-ad cards, embedded ad pages, video ads and interrupting playback ads in Now Playing and playback. "
+                            + "Home and Browse ads are unchanged. Changes apply immediately.",
                     PatchSettings.hidePlayerAdCardsEnabled(), (button, enabled) -> {
                         PatchSettings.setHidePlayerAdCardsEnabled(enabled);
                         refreshRestartBar();

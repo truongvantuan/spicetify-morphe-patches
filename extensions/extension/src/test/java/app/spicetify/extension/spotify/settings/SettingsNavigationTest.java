@@ -32,7 +32,7 @@ public class SettingsNavigationTest {
     public void rootGroupsOnlyInstalledPatchesAndOpensTheirPage() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             View root = page(controller.get(), null).getWindow().getDecorView();
-            View ads = row(root, "Ads, Now Playing");
+            View ads = row(root, "Ads, Now Playing and playback");
             assertNotNull(ads);
             assertNotNull(row(root, "Sharing, Clean sharing links"));
             assertNull(row(root, "Home and navigation, Premium tab"));
